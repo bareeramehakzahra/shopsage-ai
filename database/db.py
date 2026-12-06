@@ -32,10 +32,9 @@ def seed_admin_user(conn: sqlite3.Connection) -> None:
     if existing is None:
         password_hash = generate_password_hash(Config.ADMIN_PASSWORD)
         conn.execute(
-            "INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, ?)",
+            "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
             (
                 Config.ADMIN_USERNAME,
-                f"{Config.ADMIN_USERNAME}@shopsage.local",
                 password_hash,
                 "admin",
             ),

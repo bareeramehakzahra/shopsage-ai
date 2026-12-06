@@ -2,6 +2,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from config.settings import Config
 from database.db import init_db
+from app.routes.products import products_bp
 
 
 def create_app() -> Flask:
@@ -10,6 +11,7 @@ def create_app() -> Flask:
     CORS(app)
 
     init_db()
+    app.register_blueprint(products_bp)
 
     @app.get("/")
     def home():
