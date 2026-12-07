@@ -1,0 +1,48 @@
+
+{% extends "admin_base.html" %}
+{% block title %}User Feedback — ShopSage Admin{% endblock %}
+
+{% block content %}
+<section class="admin-heading">
+    <div>
+        <span class="admin-eyebrow">USER EXPERIENCE</span>
+        <h1>Feedback reporting</h1>
+        <p>Monitor user responses to recommendations and shopping results.</p>
+    </div>
+    <span class="status-pill status-pending">Awaiting integration</span>
+</section>
+
+<section class="admin-stat-grid">
+    <article class="admin-stat-card"><span class="stat-label">TOTAL FEEDBACK</span><strong>—</strong><small>Recorded responses</small></article>
+    <article class="admin-stat-card"><span class="stat-label">USEFUL</span><strong>—</strong><small>Positive relevance feedback</small></article>
+    <article class="admin-stat-card"><span class="stat-label">NOT USEFUL</span><strong>—</strong><small>Negative relevance feedback</small></article>
+    <article class="admin-stat-card"><span class="stat-label">SHORTLISTED</span><strong>—</strong><small>Shortlist interactions</small></article>
+</section>
+
+<section class="admin-panel">
+    <div class="panel-heading">
+        <div><span class="admin-eyebrow">FEEDBACK RECORDS</span><h2>Recent user responses</h2></div>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>DATE</th>
+                    <th>FEEDBACK TYPE</th>
+                    <th>PRODUCT / RESULT</th>
+                    <th>RESPONSE</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="4" class="table-empty">Feedback records will appear when the feedback service is connected.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="admin-panel">
+    <span class="admin-eyebrow">PRIVACY & GOVERNANCE</span>
+    <h2>Feedback handling</h2>
+    <p>Feedback reporting should use only the minimum interaction information needed to evaluate recommendation relevance. Avoid exposing unnecessary personal information.</p>
+</section>
+{% endblock %}

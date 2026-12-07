@@ -1,0 +1,48 @@
+
+{% extends "admin_base.html" %}
+{% block title %}Model Information — ShopSage Admin{% endblock %}
+
+{% block content %}
+<section class="admin-heading">
+    <div>
+        <span class="admin-eyebrow">SYSTEM TRANSPARENCY</span>
+        <h1>Model information</h1>
+        <p>Review recommendation technology, model versions and dataset details.</p>
+    </div>
+    <span class="status-pill status-pending">Awaiting integration</span>
+</section>
+
+<section class="admin-panel">
+    <span class="admin-eyebrow">RECOMMENDATION ENGINE</span>
+    <h2>Model overview</h2>
+    <div class="system-info-grid">
+        <div><small>Model name</small><strong>Not connected</strong></div>
+        <div><small>Model version</small><strong>Not available</strong></div>
+        <div><small>Retrieval method</small><strong>Not available</strong></div>
+        <div><small>Last updated</small><strong>Not available</strong></div>
+    </div>
+</section>
+
+<section class="admin-panel">
+    <span class="admin-eyebrow">DATASET INFORMATION</span>
+    <h2>Data version and coverage</h2>
+    <div class="system-info-grid">
+        <div><small>Dataset version</small><strong>Not available</strong></div>
+        <div><small>Dataset size</small><strong>Not available</strong></div>
+        <div><small>Last processed</small><strong>Not available</strong></div>
+        <div><small>Data source</small><strong>Not available</strong></div>
+    </div>
+</section>
+
+<section class="admin-panel">
+    <span class="admin-eyebrow">EXPLAINABILITY</span>
+    <h2>Recommendation transparency</h2>
+    <p>The recommendation interface should explain why a product is relevant using available product attributes and ranking signals.</p>
+    <div class="quality-check-list">
+        <div><span>Recommendation explanations</span><span class="status-pill status-pending">Not connected</span></div>
+        <div><span>Product attribute evidence</span><span class="status-pill status-pending">Not connected</span></div>
+        <div><span>Confidence and uncertainty information</span><span class="status-pill status-pending">Not connected</span></div>
+    </div>
+    <p class="admin-disclaimer">This page displays the intended information structure. Actual model details must be supplied by the integrated system.</p>
+</section>
+{% endblock %}

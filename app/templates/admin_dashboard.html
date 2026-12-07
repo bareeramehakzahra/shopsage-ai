@@ -1,0 +1,79 @@
+
+{% extends "admin_base.html" %}
+{% block title %}Overview — ShopSage Admin{% endblock %}
+
+{% block content %}
+<section class="admin-heading">
+    <div>
+        <span class="admin-eyebrow">CONTROL CENTRE</span>
+        <h1>Workspace overview</h1>
+        <p>Monitor your catalogue, data quality and intelligence systems.</p>
+    </div>
+    <span class="admin-date">ADMIN OVERVIEW</span>
+</section>
+
+<section class="admin-stat-grid">
+    <article class="admin-stat-card">
+        <span class="stat-label">CATALOGUE PRODUCTS</span>
+        <strong>—</strong>
+        <small>Awaiting connected catalogue data</small>
+    </article>
+    <article class="admin-stat-card">
+        <span class="stat-label">DATASET RECORDS</span>
+        <strong>—</strong>
+        <small>Awaiting dataset summary</small>
+    </article>
+    <article class="admin-stat-card">
+        <span class="stat-label">DATA QUALITY</span>
+        <strong>—</strong>
+        <small>Awaiting validation results</small>
+    </article>
+    <article class="admin-stat-card">
+        <span class="stat-label">LAST IMPORT</span>
+        <strong>—</strong>
+        <small>No import information connected</small>
+    </article>
+</section>
+
+<section class="admin-panel-grid">
+    <article class="admin-panel">
+        <div class="panel-heading">
+            <div><span class="admin-eyebrow">DATA MANAGEMENT</span><h2>Catalogue operations</h2></div>
+            <span class="panel-symbol">▤</span>
+        </div>
+        <p>Manage product records and maintain catalogue information.</p>
+        <div class="admin-action-list">
+            <a href="#" class="admin-action"><span><b>01</b> View product catalogue</span><span>↗</span></a>
+            <a href="#" class="admin-action"><span><b>02</b> Add or update products</span><span>↗</span></a>
+            <a href="#" class="admin-action"><span><b>03</b> Review inactive records</span><span>↗</span></a>
+        </div>
+    </article>
+
+    <article class="admin-panel">
+        <div class="panel-heading">
+            <div><span class="admin-eyebrow">DATA PIPELINE</span><h2>Import & validation</h2></div>
+            <span class="panel-symbol">⇧</span>
+        </div>
+        <p>Prepare catalogue data and review validation outcomes.</p>
+        <div class="admin-action-list">
+            <a href="#" class="admin-action"><span><b>01</b> Upload CSV dataset</span><span>↗</span></a>
+            <a href="#" class="admin-action"><span><b>02</b> Review rejected rows</span><span>↗</span></a>
+            <a href="#" class="admin-action"><span><b>03</b> Inspect dataset health</span><span>↗</span></a>
+        </div>
+    </article>
+</section>
+
+<section class="admin-panel">
+    <div class="panel-heading">
+        <div><span class="admin-eyebrow">SYSTEM TRANSPARENCY</span><h2>Intelligence information</h2></div>
+        <span class="status-pill status-pending">Awaiting integration</span>
+    </div>
+    <div class="system-info-grid">
+        <div><small>Recommendation model</small><strong>Not connected</strong></div>
+        <div><small>Dataset version</small><strong>Not available</strong></div>
+        <div><small>Last model update</small><strong>Not available</strong></div>
+        <div><small>Pipeline status</small><strong>Not connected</strong></div>
+    </div>
+    <p class="admin-disclaimer">System metrics will appear here when the backend supplies verified information.</p>
+</section>
+{% endblock %}

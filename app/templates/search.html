@@ -1,0 +1,285 @@
+
+{% extends "base.html" %}
+
+{% block title %}Explore Laptops — ShopSage AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="search-page">
+
+    <div class="search-heading">
+        <span class="eyebrow">THE SHOPPING COLLECTION</span>
+
+        <h1>Find your <span>perfect match.</span></h1>
+
+        <p>Explore technology that fits your work, lifestyle and budget.</p>
+
+        <form class="search-bar" action="{{ url_for('search') }}" method="GET">
+            <span>⌕</span>
+
+            <input
+                type="search"
+                name="q"
+                placeholder="Search laptops, brands or specifications..."
+                value="{{ request.args.get('q', '') }}"
+                aria-label="Search products"
+            >
+
+            <button type="submit">Search <span>↗</span></button>
+        </form>
+    </div>
+
+
+    <div class="search-layout">
+
+        <aside class="filter-panel">
+
+            <div class="filter-heading">
+                <h2>Refine results</h2>
+                <a href="{{ url_for('search') }}">Reset</a>
+            </div>
+
+            <form action="{{ url_for('search') }}" method="GET">
+
+                <input type="hidden" name="q" value="{{ request.args.get('q', '') }}">
+
+                <div class="filter-group">
+                    <h3>Brand</h3>
+
+                    {% for brand in ['Apple', 'Dell', 'HP', 'Lenovo', 'ASUS', 'Acer'] %}
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="brand"
+                            value="{{ brand }}"
+                            {% if brand in request.args.getlist('brand') %}checked{% endif %}
+                        >
+                        {{ brand }}
+                    </label>
+                    {% endfor %}
+                </div>
+
+
+                <div class="filter-group">
+                    <h3>Category</h3>
+
+                    {% for category in ['Ultrabook', 'Everyday Laptop', 'Productivity', 'Performance'] %}
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="category"
+                            value="{{ category }}"
+                            {% if category in request.args.getlist('category') %}checked{% endif %}
+                        >
+                        {{ category }}
+                    </label>
+                    {% endfor %}
+                </div>
+
+
+                <div class="filter-group">
+                    <h3>Price range</h3>
+
+                    <label for="min-price">Minimum price</label>
+                    <input
+                        class="filter-input"
+                        id="min-price"
+                        type="number"
+                        min="0"
+                        name="min_price"
+                        placeholder="e.g. 50000"
+                        value="{{ request.args.get('min_price', '') }}"
+                    >
+
+                    <label for="max-price">Maximum price</label>
+                    <input
+                        class="filter-input"
+                        id="max-price"
+                        type="number"
+                        min="0"
+                        name="max_price"
+                        placeholder="e.g. 200000"
+                        value="{{ request.args.get('max_price', '') }}"
+                    >
+                </div>
+
+
+                <div class="filter-group">
+                    <h3>Processor</h3>
+
+                    {% for cpu in ['Intel Core i3', 'Intel Core i5', 'Intel Core i7', 'AMD Ryzen 5', 'AMD Ryzen 7', 'Apple M-series'] %}
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="processor"
+                            value="{{ cpu }}"
+                            {% if cpu in request.args.getlist('processor') %}checked{% endif %}
+                        >
+                        {{ cpu }}
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <button class="apply-filter" type="submit">
+                    Apply filters
+                </button>
+
+            </form>
+
+        </aside>
+
+
+        <section class="results-area">
+
+            <div class="results-toolbar">
+
+                <div>
+                    <span class="eyebrow">CURATED FOR YOU</span>
+                    <h2>Explore laptops</h2>
+                    <p>{{ products|length }} products found</p>
+                </div>
+
+                <form id="sort-form" action="{{ url_for('search') }}" method="GET">
+
+                    <input type="hidden" name="q" value="{{ request.args.get('q', '') }}">
+
+                    {% for brand in request.args.getlist('brand') %}
+                    <input type="hidden" name="brand" value="{{ brand }}">
+                    {% endfor %}
+
+                    {% for cpu in request.args.getlist('processor') %}
+                    <input type="hidden" name="processor" value="{{ cpu }}">
+                    {% endfor %}
+
+                    {% for category in request.args.getlist('category') %}
+                    <input type="hidden" name="category" value="{{ category }}">
+                    {% endfor %}
+
+                    <input type="hidden" name="min_price" value="{{ request.args.get('min_price', '') }}">
+                    <input type="hidden" name="max_price" value="{{ request.args.get('max_price', '') }}">
+
+                    <select aria-label="Sort products" name="sort" onchange="this.form.submit()">
+                        <option value="featured" {% if request.args.get('sort', 'featured') == 'featured' %}selected{% endif %}>Featured</option>
+                        <option value="price_low" {% if request.args.get('sort') == 'price_low' %}selected{% endif %}>Price: Low to high</option>
+                        <option value="price_high" {% if request.args.get('sort') == 'price_high' %}selected{% endif %}>Price: High to low</option>
+                        <option value="name" {% if request.args.get('sort') == 'name' %}selected{% endif %}>Name: A to Z</option>
+                    </select>
+
+                </form>
+
+            </div>
+
+
+            <div class="product-grid">
+
+                {% for product in products %}
+
+                <article class="product-card">
+
+                    <div class="product-image">
+
+                        <img
+                            src="{{ product.image_url }}"
+                            alt="{{ product.name }}"
+                            loading="lazy"
+                        >
+
+                        <span class="product-tag">{{ product.brand }}</span>
+
+                    </div>
+
+                    <div class="product-info">
+
+                        <span class="product-category">{{ product.category }}</span>
+
+                        <h3>
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                                {{ product.name }}
+                            </a>
+                        </h3>
+
+                        <p>{{ product.processor }} · {{ product.ram }} RAM</p>
+
+                        <div class="product-bottom">
+
+                            <strong>Rs. {{ "{:,.0f}".format(product.price) }}</strong>
+
+                            <button
+                                type="button"
+                                class="compare-button"
+                                data-product-id="{{ product.id }}"
+                            >
+                                + Compare
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                {% else %}
+
+                <div class="empty-results">
+                    <span>✦</span>
+                    <h3>Your next favourite device is waiting.</h3>
+                    <p>No matching products found. Try another search or adjust your filters.</p>
+                    <a href="{{ url_for('search') }}">View all products ↗</a>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+document.querySelectorAll('.compare-button').forEach(button => {
+
+    button.addEventListener('click', () => {
+
+        let ids = [];
+
+        try {
+            ids = JSON.parse(localStorage.getItem('shopsageCompare') || '[]');
+        } catch (error) {
+            ids = [];
+        }
+
+        const id = Number(button.dataset.productId);
+
+        if (ids.includes(id)) {
+            window.location.href = "{{ url_for('comparison') }}" + "?ids=" + ids.join(',');
+            return;
+        }
+
+        if (ids.length >= 3) {
+            alert('You can compare up to 3 laptops. Remove one first.');
+            return;
+        }
+
+        ids.push(id);
+
+        localStorage.setItem('shopsageCompare', JSON.stringify(ids));
+
+        window.location.href = "{{ url_for('comparison') }}" + "?ids=" + ids.join(',');
+
+    });
+
+});
+</script>
+
+{% endblock %}

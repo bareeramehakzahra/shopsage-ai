@@ -1,0 +1,569 @@
+
+{% extends "base.html" %}
+
+{% block title %}Review Intelligence — ShopSage AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reviews.css') }}">
+
+<style>
+.reviews-page {
+  --wine: #64283e;
+  --gold: #bd9654;
+  --ink: #30232a;
+  --muted: #766b6b;
+  padding-bottom: 45px;
+}
+
+.reviews-page .reviews-hero {
+  padding: 75px 35px;
+  border-radius: 0 0 24px 24px;
+  color: white;
+  background:
+    radial-gradient(circle at 85% 15%,rgba(189,150,84,.22),transparent 32%),
+    linear-gradient(125deg,#321a27,#682b40 65%,#874653);
+}
+
+.reviews-hero .eyebrow {
+  color: #e8c98f;
+}
+
+.reviews-hero h1 {
+  max-width: 750px;
+  margin: 20px 0;
+  font-size: clamp(36px,5vw,58px);
+  line-height: 1.12;
+}
+
+.reviews-hero h1 span {
+  color: #e8c98f;
+}
+
+.reviews-hero p {
+  max-width: 650px;
+  line-height: 1.9;
+  color: #f0e5e3;
+}
+
+.review-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 20px 22px;
+  margin: 30px 0 55px;
+  border: 1px solid #e4cc9e;
+  border-radius: 13px;
+  background: linear-gradient(120deg,#fff6e5,#fcf0d8);
+  color: #72552b;
+}
+
+.notice-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #f0dfbb;
+  font-size: 19px;
+}
+
+.review-notice p {
+  margin: 5px 0 0;
+  line-height: 1.7;
+  font-size: 13px;
+}
+
+.reviews-page .section-heading {
+  margin-bottom: 27px;
+}
+
+.reviews-page .section-heading > p {
+  color: var(--muted);
+}
+
+.sentiment-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 18px;
+}
+
+.sentiment-card,
+.aspect-card,
+.review-card,
+.insight-panel {
+  position: relative;
+  overflow: hidden;
+  padding: 25px;
+  border: 1px solid #eee4d9;
+  border-radius: 16px;
+  background: #fffdf9;
+  box-shadow: 0 5px 18px rgba(57,31,39,.045);
+  transition: transform .3s ease,box-shadow .3s ease;
+}
+
+.sentiment-card:hover,
+.aspect-card:hover,
+.review-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 15px 32px rgba(57,31,39,.11);
+}
+
+.sentiment-card strong,
+.aspect-card strong {
+  display: block;
+  margin: 14px 0;
+  font-size: 34px;
+  color: var(--accent,#512332);
+}
+
+.sentiment-card h3 {
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.sentiment-card p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sentiment-card.overall {
+  --accent: #8d4057;
+  background: linear-gradient(145deg,#64283e,#91465d);
+  border: none;
+  color: white;
+}
+
+.sentiment-card.overall .eyebrow,
+.sentiment-card.overall strong,
+.sentiment-card.overall h3 {
+  color: white;
+}
+
+.sentiment-card.overall p {
+  color: #f0dfe3;
+}
+
+.sentiment-card:not(.overall):nth-child(2) {
+  --accent: #438568;
+  background: linear-gradient(145deg,#fffdfb,#edf8f0);
+  border-top: 4px solid #438568;
+}
+
+.sentiment-card:nth-child(3) {
+  --accent: #ad853f;
+  background: linear-gradient(145deg,#fffdfb,#fbf5e8);
+  border-top: 4px solid #ad853f;
+}
+
+.sentiment-card:nth-child(4) {
+  --accent: #a84f57;
+  background: linear-gradient(145deg,#fffdfb,#fbefef);
+  border-top: 4px solid #a84f57;
+}
+
+.sentiment-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+
+.positive { background: #54866a; }
+.neutral { background: #b18a45; }
+.negative { background: #a44e50; }
+
+.sentiment-track,
+.aspect-track {
+  height: 9px;
+  overflow: hidden;
+  margin-top: 17px;
+  border-radius: 20px;
+  background: #eee8df;
+}
+
+.sentiment-track span,
+.aspect-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bar,#a8894f);
+}
+
+.sentiment-card:nth-child(2) { --bar: #54866a; }
+.sentiment-card:nth-child(3) { --bar: #b18a45; }
+.sentiment-card:nth-child(4) { --bar: #a44e50; }
+
+.aspect-section,
+.review-examples,
+.insight-panel {
+  margin-top: 75px;
+}
+
+.aspect-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 20px;
+}
+
+.aspect-card:nth-child(1) {
+  --accent: #477da0;
+  --tint: #e5f0f7;
+  --bar: #477da0;
+  background: linear-gradient(145deg,#fffdfb,#eff7fc);
+}
+.aspect-card:nth-child(2) {
+  --accent: #8d628d;
+  --tint: #f0e8f3;
+  --bar: #8d628d;
+  background: linear-gradient(145deg,#fffdfb,#f8f1f8);
+}
+.aspect-card:nth-child(3) {
+  --accent: #b1833e;
+  --tint: #f7edda;
+  --bar: #b1833e;
+  background: linear-gradient(145deg,#fffdfb,#fcf5e8);
+}
+.aspect-card:nth-child(4) {
+  --accent: #438568;
+  --tint: #e3f2e9;
+  --bar: #438568;
+  background: linear-gradient(145deg,#fffdfb,#eff8f1);
+}
+
+.aspect-card > span {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.aspect-card h3 {
+  margin-top: 12px;
+  color: var(--ink);
+}
+
+.aspect-card strong {
+  color: var(--accent);
+}
+
+.aspect-card p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.review-list {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 20px;
+}
+
+.review-card {
+  padding: 27px;
+}
+
+.review-card:nth-child(1) {
+  --review: #438568;
+  background: linear-gradient(145deg,#fffdfb,#edf8f0);
+  border-top: 4px solid #438568;
+}
+.review-card:nth-child(2) {
+  --review: #ad853f;
+  background: linear-gradient(145deg,#fffdfb,#fbf5e8);
+  border-top: 4px solid #ad853f;
+}
+.review-card:nth-child(3) {
+  --review: #a84f57;
+  background: linear-gradient(145deg,#fffdfb,#fbefef);
+  border-top: 4px solid #a84f57;
+}
+
+.review-label {
+  display: inline-block;
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: color-mix(in srgb,var(--review) 12%,white);
+  color: var(--review);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.review-card blockquote {
+  margin: 22px 0;
+  color: #493840;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.85;
+}
+
+.review-card > span:not(.review-label) {
+  color: var(--review);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.reviews-disclaimer {
+  margin-top: 14px;
+  color: #806f60;
+  font-size: 11px;
+}
+
+.insight-panel {
+  padding: 35px;
+  border: 1px solid #e6d5bc;
+  background: linear-gradient(125deg,#fbf3e5,#fffaf3);
+}
+
+.insight-panel h2 {
+  margin: 12px 0;
+  color: #563344;
+}
+
+.insight-panel p {
+  margin-top: 13px;
+  color: #6d5c54;
+  line-height: 1.9;
+}
+
+.insight-panel .reviews-disclaimer {
+  padding-top: 14px;
+  border-top: 1px solid #e7d9c4;
+  color: #876a43;
+  font-weight: 700;
+}
+
+@media(max-width:1000px) {
+  .sentiment-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .review-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width:600px) {
+  .reviews-page .reviews-hero {
+    padding: 48px 22px;
+  }
+
+  .sentiment-grid,
+  .aspect-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .review-notice {
+    padding: 16px;
+  }
+
+  .aspect-section,
+  .review-examples,
+  .insight-panel {
+    margin-top: 50px;
+  }
+
+  .insight-panel {
+    padding: 25px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .reviews-page * {
+    transition: none !important;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="reviews-page">
+
+  <div class="reviews-hero">
+    <span class="eyebrow">INTELLIGENCE BEHIND EVERY REVIEW</span>
+    <h1>Look beyond the <span>star rating.</span></h1>
+    <p>
+      Understand what customers appreciate, what concerns them,
+      and what matters before you buy.
+    </p>
+  </div>
+
+  <div class="review-notice">
+    <div class="notice-icon">ⓘ</div>
+    <div>
+      <strong>DEMO PREVIEW</strong>
+      <p>
+        All figures and review examples on this page are illustrative.
+        They are not actual customer feedback or predictions from a trained model.
+      </p>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-heading">
+      <span class="eyebrow">SENTIMENT OVERVIEW</span>
+      <h2>What the feedback tells us</h2>
+      <p>Illustrative sentiment distribution for the interface preview.</p>
+    </div>
+
+    <div class="sentiment-grid">
+
+      <article class="sentiment-card overall">
+        <span class="eyebrow">OVERALL SAMPLE SCORE</span>
+        <strong>78%</strong>
+        <h3>Positive sentiment</h3>
+        <p>Illustrative sample only</p>
+      </article>
+
+      <article class="sentiment-card">
+        <span class="sentiment-dot positive"></span>
+        <span>Positive</span>
+        <strong>78%</strong>
+        <div class="sentiment-track">
+          <span style="width:78%"></span>
+        </div>
+      </article>
+
+      <article class="sentiment-card">
+        <span class="sentiment-dot neutral"></span>
+        <span>Neutral</span>
+        <strong>15%</strong>
+        <div class="sentiment-track">
+          <span style="width:15%"></span>
+        </div>
+      </article>
+
+      <article class="sentiment-card">
+        <span class="sentiment-dot negative"></span>
+        <span>Negative</span>
+        <strong>7%</strong>
+        <div class="sentiment-track">
+          <span style="width:7%"></span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="aspect-section">
+    <div class="section-heading">
+      <span class="eyebrow">RECURRING REVIEW THEMES</span>
+      <h2>Insights by category</h2>
+      <p>
+        Example aspect-level scores. Actual scores require processed
+        customer reviews.
+      </p>
+    </div>
+
+    <div class="aspect-grid">
+
+      <article class="aspect-card">
+        <span>01 / PERFORMANCE</span>
+        <h3>Processing power</h3>
+        <strong>88%</strong>
+        <div class="aspect-track">
+          <span style="width:88%"></span>
+        </div>
+        <p>Speed and multitasking experience</p>
+      </article>
+
+      <article class="aspect-card">
+        <span>02 / DISPLAY</span>
+        <h3>Screen quality</h3>
+        <strong>84%</strong>
+        <div class="aspect-track">
+          <span style="width:84%"></span>
+        </div>
+        <p>Clarity, brightness and colour</p>
+      </article>
+
+      <article class="aspect-card">
+        <span>03 / BATTERY</span>
+        <h3>Battery life</h3>
+        <strong>69%</strong>
+        <div class="aspect-track">
+          <span style="width:69%"></span>
+        </div>
+        <p>Usage time and charging experience</p>
+      </article>
+
+      <article class="aspect-card">
+        <span>04 / BUILD QUALITY</span>
+        <h3>Materials and durability</h3>
+        <strong>81%</strong>
+        <div class="aspect-track">
+          <span style="width:81%"></span>
+        </div>
+        <p>Materials, portability and durability</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="review-examples">
+    <div class="section-heading">
+      <span class="eyebrow">REVIEW EVIDENCE</span>
+      <h2>Hear the customer voice</h2>
+      <p>
+        Fictional examples demonstrating how review evidence
+        will appear when real data is integrated.
+      </p>
+    </div>
+
+    <div class="review-list">
+
+      <article class="review-card">
+        <span class="review-label positive-text">POSITIVE · DEMO</span>
+        <blockquote>
+          "The laptop feels responsive during everyday multitasking."
+        </blockquote>
+        <span>Theme: Performance</span>
+        <p class="reviews-disclaimer">Illustrative text, not a real review.</p>
+      </article>
+
+      <article class="review-card">
+        <span class="review-label neutral-text">NEUTRAL · DEMO</span>
+        <blockquote>
+          "The display looks good, although brightness could be better."
+        </blockquote>
+        <span>Theme: Display</span>
+        <p class="reviews-disclaimer">Illustrative text, not a real review.</p>
+      </article>
+
+      <article class="review-card">
+        <span class="review-label negative-text">NEGATIVE · DEMO</span>
+        <blockquote>
+          "Battery life may not be enough for a full day away from a charger."
+        </blockquote>
+        <span>Theme: Battery</span>
+        <p class="reviews-disclaimer">Illustrative text, not a real review.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="insight-panel">
+    <span class="eyebrow">DATA TRANSPARENCY</span>
+    <h2>Understand the limits of review insights.</h2>
+    <p>
+      Review sentiment is different from product specifications.
+      Sentiment describes customer opinions; specifications describe
+      the listed product.
+    </p>
+    <p>
+      When real review data is integrated, this section will show
+      review counts, data sources, model confidence and evidence
+      availability. Insufficient data will be clearly identified
+      rather than presented as a reliable conclusion.
+    </p>
+    <p class="reviews-disclaimer">
+      Current status: Demonstration interface · No live review dataset connected.
+    </p>
+  </section>
+
+</section>
+{% endblock %}
