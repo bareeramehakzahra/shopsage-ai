@@ -1,0 +1,294 @@
+
+{% extends "base.html" %}
+
+{% block title %}ShopSage AI — Find technology that fits you{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-grain" aria-hidden="true"></div>
+
+    <div class="hero-copy reveal">
+        <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            THE SMARTER WAY TO CHOOSE TECH
+        </div>
+
+        <h1>Find the right tech.<br><em>Feel sure</em> about it.</h1>
+
+        <p class="hero-lede">
+            A better laptop starts with a better decision. Tell us what matters
+            to you and explore options that make sense for your work, budget
+            and everyday life.
+        </p>
+
+        <form class="hero-search" action="{{ url_for('search') }}" method="get" role="search">
+            <span class="search-symbol">⌕</span>
+
+            <input
+                type="search"
+                name="q"
+                placeholder="Describe what you're looking for..."
+                aria-label="Describe the laptop you need"
+                required
+            >
+
+            <button type="submit">
+                Explore options <span>↗</span>
+            </button>
+        </form>
+
+        <div class="popular-searches">
+            <span>POPULAR:</span>
+            <a href="{{ url_for('search', q='student laptop') }}">Student laptops</a>
+            <a href="{{ url_for('search', q='business laptop') }}">Work &amp; business</a>
+            <a href="{{ url_for('search', q='gaming laptop') }}">Gaming</a>
+        </div>
+
+        <div class="hero-proof">
+            <span class="proof-icon">✳</span>
+            <span>Recommendations shaped around <strong>your needs</strong>, not just specs.</span>
+        </div>
+    </div>
+
+    <div class="hero-art reveal">
+        <div class="hero-photo-wrap">
+            <img
+                class="hero-photo"
+                src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85"
+                alt="Person working thoughtfully on a laptop at a bright desk"
+            >
+
+            <div class="photo-caption">
+                <span>WORK, CREATE, EXPLORE</span>
+                <span>Choose with confidence.</span>
+            </div>
+        </div>
+
+        <div class="floating-note note-top">
+            <span class="note-icon">✦</span>
+            <span>
+                <strong>Made for your workflow</strong>
+                <small>Not one-size-fits-all</small>
+            </span>
+        </div>
+
+        <div class="floating-note note-bottom">
+            <span class="note-check">✓</span>
+            <span>
+                <strong>Compare what matters</strong>
+                <small>Specs, value and real needs</small>
+            </span>
+        </div>
+
+        <div class="art-index">01 <span>/</span> A BETTER WAY TO BUY</div>
+    </div>
+
+    <div class="hero-bottomline">
+        <span>THOUGHTFUL TECH DISCOVERY</span>
+        <span>SCROLL TO EXPLORE ↓</span>
+    </div>
+</section>
+
+
+<section class="trust-band" aria-label="ShopSage benefits">
+    <div>
+        <span class="trust-number">01</span>
+        <span><strong>Personalised discovery</strong><small>Start with what you need</small></span>
+    </div>
+
+    <div>
+        <span class="trust-number">02</span>
+        <span><strong>Clear comparisons</strong><small>Understand the differences</small></span>
+    </div>
+
+    <div>
+        <span class="trust-number">03</span>
+        <span><strong>Useful insights</strong><small>Look beyond the spec sheet</small></span>
+    </div>
+
+    <div>
+        <span class="trust-number">04</span>
+        <span><strong>Confident choices</strong><small>Make an informed decision</small></span>
+    </div>
+</section>
+
+
+<section class="discover-section section-shell" id="discover">
+    <div class="section-intro reveal">
+        <div>
+            <div class="eyebrow eyebrow-dark">
+                <span class="eyebrow-line"></span>
+                START WITH YOUR WORLD
+            </div>
+
+            <h2>Technology for<br><em>what you do.</em></h2>
+        </div>
+
+        <p>
+            Different goals need different tools. Explore a starting point,
+            then narrow things down to the features that matter most.
+        </p>
+    </div>
+
+    <div class="category-grid">
+
+        <a class="category-card category-large reveal"
+           href="{{ url_for('search', q='laptop') }}"
+           aria-label="Explore laptops">
+
+            <img
+                src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&q=85"
+                alt="Laptop on a minimalist desk"
+            >
+
+            <span class="category-shade"></span>
+            <span class="category-meta">01 / EVERYDAY PERFORMANCE</span>
+
+            <span class="category-content">
+                <strong>Laptops</strong>
+                <small>Explore available laptops</small>
+            </span>
+
+            <span class="category-arrow">↗</span>
+        </a>
+
+
+        <a class="category-card reveal"
+           href="{{ url_for('search', q='business laptop') }}"
+           aria-label="Explore business laptops">
+
+            <img
+                src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85"
+                alt="Headphones for focused work"
+            >
+
+            <span class="category-shade"></span>
+            <span class="category-meta">02 / WORK &amp; PRODUCTIVITY</span>
+
+            <span class="category-content">
+                <strong>Work &amp; Business</strong>
+                <small>Explore productivity laptops</small>
+            </span>
+
+            <span class="category-arrow">↗</span>
+        </a>
+
+
+        <a class="category-card reveal"
+           href="{{ url_for('search', q='gaming laptop') }}"
+           aria-label="Explore gaming laptops">
+
+            <img
+                src="https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=900&q=85"
+                alt="Computer accessories on a desk"
+            >
+
+            <span class="category-shade"></span>
+            <span class="category-meta">03 / PERFORMANCE</span>
+
+            <span class="category-content">
+                <strong>Gaming &amp; Performance</strong>
+                <small>Explore performance laptops</small>
+            </span>
+
+            <span class="category-arrow">↗</span>
+        </a>
+
+    </div>
+</section>
+
+
+<section class="editorial-section" id="how-it-works">
+
+    <div class="editorial-image reveal">
+        <img
+            src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=85"
+            alt="Modern workstation with laptop and accessories"
+        >
+
+        <div class="image-stamp">
+            <span>THE</span>
+            <strong>SMART<br>CHOICE</strong>
+            <span>STARTS HERE</span>
+        </div>
+    </div>
+
+    <div class="editorial-copy reveal">
+
+        <div class="eyebrow eyebrow-dark">
+            <span class="eyebrow-line"></span>
+            LESS GUESSWORK. MORE CLARITY.
+        </div>
+
+        <h2>Specs tell a story.<br><em>Context tells yours.</em></h2>
+
+        <p>
+            Processor names and benchmark scores only go so far.
+            ShopSage AI helps connect product details to the way
+            you actually plan to use your device.
+        </p>
+
+        <div class="steps">
+
+            <div class="step">
+                <span>01</span>
+                <div>
+                    <strong>Tell us what matters</strong>
+                    <small>Budget, workload and must-have features.</small>
+                </div>
+            </div>
+
+            <div class="step">
+                <span>02</span>
+                <div>
+                    <strong>Explore relevant options</strong>
+                    <small>Review products and compare key details.</small>
+                </div>
+            </div>
+
+            <div class="step">
+                <span>03</span>
+                <div>
+                    <strong>Choose with confidence</strong>
+                    <small>Make a decision that fits your priorities.</small>
+                </div>
+            </div>
+
+        </div>
+
+        <a class="text-cta" href="{{ url_for('search') }}">
+            Start exploring <span>↗</span>
+        </a>
+
+    </div>
+</section>
+
+
+<section class="closing-cta">
+
+    <div class="closing-inner reveal">
+
+        <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            YOUR NEXT DEVICE, CONSIDERED
+        </div>
+
+        <h2>Good technology.<br><em>Better decisions.</em></h2>
+
+        <p>
+            Start with what you need. We'll help you make sense of the options.
+        </p>
+
+        <a class="gold-button" href="{{ url_for('search') }}">
+            Find your fit <span>↗</span>
+        </a>
+
+    </div>
+
+    <div class="closing-orbit orbit-a"></div>
+    <div class="closing-orbit orbit-b"></div>
+
+</section>
+
+{% endblock %}

@@ -1,5 +1,6 @@
 from typing import Any
 from database.db import get_connection
+from ml.recommendation.recommender import normalize_query
 
 
 SORT_OPTIONS = {
@@ -24,9 +25,11 @@ def list_products(
     params: list[Any] = []
 
     if search:
-        pattern = f"%{search.strip()}%"
-        conditions.append("(p.title LIKE ? OR p.brand LIKE ? OR p.description LIKE ?)")
-        params.extend([pattern, pattern, pattern])
+        clean_search = normalize_query(search)
+        if clean_search:
+            pattern = f"%{clean_search}%"
+            conditions.append("(p.title LIKE ? OR p.brand LIKE ? OR p.description LIKE ?)")
+            params.extend([pattern, pattern, pattern])
 
     if category:
         conditions.append("LOWER(p.category) = LOWER(?)")

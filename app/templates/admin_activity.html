@@ -1,0 +1,37 @@
+
+{% extends "admin_base.html" %}
+{% block title %}Activity History — ShopSage Admin{% endblock %}
+
+{% block content %}
+<section class="admin-heading">
+    <div>
+        <span class="admin-eyebrow">SYSTEM RECORDS</span>
+        <h1>Import & activity history</h1>
+        <p>Review dataset imports and administrative actions.</p>
+    </div>
+</section>
+
+<section class="admin-panel">
+    <div class="panel-heading">
+        <div><span class="admin-eyebrow">DATA OPERATIONS</span><h2>Import history</h2></div>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>IMPORT ID</th><th>FILE NAME</th><th>DATE</th><th>RECORDS</th><th>STATUS</th></tr></thead>
+            <tbody><tr><td colspan="5" class="table-empty">Import history will appear when connected to the backend.</td></tr></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="admin-panel">
+    <div class="panel-heading">
+        <div><span class="admin-eyebrow">ADMINISTRATOR ACTIONS</span><h2>Audit activity</h2></div>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>DATE & TIME</th><th>ADMINISTRATOR</th><th>ACTION</th><th>DETAILS</th></tr></thead>
+            <tbody><tr><td colspan="4" class="table-empty">Audit events will appear when authentication and activity logging are integrated.</td></tr></tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

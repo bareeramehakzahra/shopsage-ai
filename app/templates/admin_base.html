@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#281b1d">
+    <title>{% block title %}ShopSage Admin{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body class="admin-body">
+    <aside class="admin-sidebar" id="admin-sidebar">
+        <a href="#" class="admin-brand">
+            <span class="admin-brand-mark">S</span>
+            <span>ShopSage<span>AI</span><small>ADMINISTRATION</small></span>
+        </a>
+
+        <div class="sidebar-section-label">WORKSPACE</div>
+<nav class="admin-nav">
+    <a href="#" class="active"><span>▦</span> Overview</a>
+    <a href="#"><span>▤</span> Catalogue</a>
+    <a href="#"><span>⇧</span> Data import</a>
+    <a href="#"><span>◫</span> Data quality</a>
+    <a href="#"><span>◷</span> Import history</a>
+    <a href="#"><span>◎</span> User feedback</a>
+</nav>
+
+<div class="sidebar-section-label">SYSTEM</div>
+<nav class="admin-nav">
+    <a href="#"><span>◎</span> Model information</a>
+    <a href="#"><span>≡</span> Activity logs</a>
+</nav>
+
+        <div class="sidebar-bottom">
+            <div class="admin-user">
+                <div class="admin-avatar">A</div>
+                <div><strong>Administrator</strong><small>Admin account</small></div>
+            </div>
+            <a href="{{ url_for('home') }}" class="admin-logout">↗ Exit to storefront</a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Toggle sidebar">☰</button>
+            <div class="topbar-context">ShopSage AI <span>/</span> Administration</div>
+            <div class="topbar-status"><i></i> Admin workspace</div>
+        </header>
+
+        <div class="admin-content">
+            {% block content %}{% endblock %}
+        </div>
+        <footer class="admin-footer">© 2026 ShopSage AI <span>Administration workspace</span></footer>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

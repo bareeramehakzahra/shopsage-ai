@@ -1,0 +1,37 @@
+
+{% extends "admin_base.html" %}
+{% block title %}Catalogue Management — ShopSage Admin{% endblock %}
+
+{% block content %}
+<section class="admin-heading">
+    <div>
+        <span class="admin-eyebrow">PRODUCT DATA</span>
+        <h1>Catalogue management</h1>
+        <p>Maintain product records, attributes and catalogue availability.</p>
+    </div>
+    <button class="admin-primary-button" type="button" disabled>＋ Add product</button>
+</section>
+
+<section class="admin-panel">
+    <div class="catalogue-toolbar">
+        <div class="catalogue-search">
+            <input type="search" placeholder="Search product catalogue..." aria-label="Search catalogue">
+        </div>
+        <select aria-label="Filter product status">
+            <option>All records</option>
+            <option>Active</option>
+            <option>Inactive</option>
+        </select>
+    </div>
+
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>PRODUCT</th><th>BRAND</th><th>CATEGORY</th><th>PRICE</th><th>STATUS</th><th>ACTION</th></tr></thead>
+            <tbody>
+                <tr><td colspan="6" class="table-empty">Catalogue records will appear when connected to the database.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="admin-disclaimer">Product creation, editing and deactivation require backend integration.</p>
+</section>
+{% endblock %}

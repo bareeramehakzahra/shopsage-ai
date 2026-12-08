@@ -1,0 +1,71 @@
+
+{% extends "admin_base.html" %}
+{% block title %}Data Import — ShopSage Admin{% endblock %}
+
+{% block content %}
+<section class="admin-heading">
+    <div>
+        <span class="admin-eyebrow">DATA PIPELINE</span>
+        <h1>Import catalogue data</h1>
+        <p>Upload a CSV file for catalogue validation and processing.</p>
+    </div>
+</section>
+
+<section class="admin-panel import-panel">
+    <span class="admin-eyebrow">STEP 01 / SELECT DATASET</span>
+    <h2>Upload CSV file</h2>
+    <p>Choose a catalogue dataset using the approved import template.</p>
+
+    <label class="upload-zone" for="csv-file">
+        <span class="upload-icon">⇧</span>
+        <strong>Choose a CSV file</strong>
+        <span id="file-name">Browse your computer to select a dataset</span>
+        <input type="file" id="csv-file" accept=".csv">
+    </label>
+
+    <div class="import-guidelines">
+        <h3>Before importing</h3>
+        <ul>
+            <li>Use the documented CSV column template.</li>
+            <li>Check that required product fields are present.</li>
+            <li>Review duplicate and missing-value validation results.</li>
+            <li>Only import approved catalogue data.</li>
+        </ul>
+    </div>
+
+    <button class="admin-primary-button" type="button" disabled>Validate and import dataset</button>
+    <p class="admin-disclaimer">File selection is a frontend preview only. Validation and import processing are not connected yet.</p>
+</section>
+
+<section class="admin-panel">
+    <div class="panel-heading">
+        <div><span class="admin-eyebrow">VALIDATION REPORT</span><h2>Import results</h2></div>
+        <span class="status-pill status-pending">No report available</span>
+    </div>
+    <div class="system-info-grid">
+        <div><small>Total rows</small><strong>—</strong></div>
+        <div><small>Accepted rows</small><strong>—</strong></div>
+        <div><small>Rejected rows</small><strong>—</strong></div>
+        <div><small>Potential duplicates</small><strong>—</strong></div>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>ROW</th><th>FIELD</th><th>ISSUE</th><th>VALIDATION RESULT</th></tr></thead>
+            <tbody><tr><td colspan="4" class="table-empty">Validation details will appear here after backend integration.</td></tr></tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const csvInput = document.getElementById("csv-file");
+const fileName = document.getElementById("file-name");
+
+csvInput.addEventListener("change", () => {
+    fileName.textContent = csvInput.files.length
+        ? csvInput.files[0].name
+        : "Browse your computer to select a dataset";
+});
+</script>
+{% endblock %}

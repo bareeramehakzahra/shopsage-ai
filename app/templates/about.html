@@ -1,0 +1,502 @@
+
+{% extends "base.html" %}
+
+{% block title %}About ShopSage AI — Our Intelligence{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
+
+<style>
+.about-page {
+  --wine: #641f35;
+  --gold: #bd9654;
+  --ink: #30232a;
+  --muted: #766b6b;
+  --cream: #fffaf3;
+  padding-bottom: 40px;
+}
+
+.about-page .about-hero {
+  padding: 85px 35px;
+  border-radius: 0 0 24px 24px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(189,150,84,.20), transparent 32%),
+    linear-gradient(125deg, #321a27, #682b40 65%, #874653);
+  color: white;
+}
+
+.about-hero .eyebrow {
+  color: #e6c58c;
+}
+
+.about-hero h1 {
+  max-width: 750px;
+  font-size: clamp(38px, 5vw, 60px);
+  line-height: 1.12;
+  margin: 20px 0;
+}
+
+.about-hero h1 span {
+  color: #e8c98f;
+}
+
+.about-hero > p {
+  max-width: 680px;
+  line-height: 1.9;
+  color: #f0e5e3;
+}
+
+.about-hero > a,
+.about-cta > a {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 13px 24px;
+  border-radius: 8px;
+  background: #d8b675;
+  color: #351c28;
+  font-weight: 700;
+  text-decoration: none;
+  transition: .25s ease;
+}
+
+.about-hero > a:hover,
+.about-cta > a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 22px #0002;
+}
+
+.about-intro {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 35px;
+  align-items: center;
+  margin: 75px 0;
+}
+
+.about-intro > p {
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+.about-page .section-heading {
+  margin-bottom: 28px;
+}
+
+.about-page .section-heading > p {
+  color: var(--muted);
+}
+
+.about-feature-grid,
+.model-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.about-feature-grid article,
+.model-card {
+  position: relative;
+  overflow: hidden;
+  padding: 30px;
+  border: 1px solid #eee4d9;
+  border-radius: 17px;
+  background: #fffdf9;
+  box-shadow: 0 5px 18px rgba(57,31,39,.045);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.about-feature-grid article:hover,
+.model-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 16px 35px rgba(57,31,39,.12);
+}
+
+.about-feature-grid article::before,
+.model-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: var(--accent, #a87946);
+}
+
+.about-feature-grid article::after,
+.model-card::after {
+  content: "";
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  right: -55px;
+  bottom: -65px;
+  border-radius: 50%;
+  background: var(--tint, rgba(189,150,84,.12));
+  pointer-events: none;
+}
+
+.about-feature-grid article:nth-child(1) {
+  --accent: #9c4058;
+  --tint: #f6e4e9;
+  background: linear-gradient(145deg,#fffdfb,#fff1f3);
+}
+.about-feature-grid article:nth-child(2) {
+  --accent: #416f9f;
+  --tint: #e1edf8;
+  background: linear-gradient(145deg,#fffdfb,#eff6fc);
+}
+.about-feature-grid article:nth-child(3) {
+  --accent: #42866d;
+  --tint: #dff1e8;
+  background: linear-gradient(145deg,#fffdfb,#eff9f2);
+}
+.about-feature-grid article:nth-child(4) {
+  --accent: #b18a43;
+  --tint: #f5ebd4;
+  background: linear-gradient(145deg,#fffdfb,#fcf5e7);
+}
+
+.about-feature-grid article > span,
+.model-number {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+  color: var(--accent, #a8894f);
+}
+
+.card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin: 22px 0 15px;
+  border-radius: 15px;
+  background: var(--tint, #f5ebd4);
+  color: var(--accent, #a8894f);
+  font-size: 25px;
+}
+
+.about-feature-grid h3,
+.model-card h3 {
+  position: relative;
+  z-index: 1;
+  margin: 10px 0;
+  color: var(--ink);
+  font-size: 20px;
+}
+
+.about-feature-grid p,
+.model-card p {
+  position: relative;
+  z-index: 1;
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.model-section,
+.technology-section,
+.about-disclaimer {
+  margin-top: 75px;
+}
+
+.model-card:nth-child(1) {
+  --accent: #8c557e;
+  --tint: #f0e5f0;
+  background: linear-gradient(145deg,#fffdfb,#f8eff8);
+}
+.model-card:nth-child(2) {
+  --accent: #397a9b;
+  --tint: #e2f0f6;
+  background: linear-gradient(145deg,#fffdfb,#edf7fb);
+}
+.model-card:nth-child(3) {
+  --accent: #438568;
+  --tint: #e2f1e8;
+  background: linear-gradient(145deg,#fffdfb,#eff8f1);
+}
+.model-card:nth-child(4) {
+  --accent: #a77a37;
+  --tint: #f6ecd9;
+  background: linear-gradient(145deg,#fffdfb,#fcf5e8);
+}
+
+.model-type {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin-top: 15px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-weight: 800;
+}
+
+.technology-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.technology-list span {
+  padding: 12px 19px;
+  border: 1px solid #eadbc5;
+  border-radius: 30px;
+  background: #fffaf2;
+  color: #684b39;
+  font-size: 13px;
+  font-weight: 700;
+  transition: .25s ease;
+}
+
+.technology-list span:hover {
+  background: #65263c;
+  border-color: #65263c;
+  color: white;
+  transform: translateY(-3px);
+}
+
+.about-disclaimer {
+  padding: 35px;
+  border: 1px solid #ead9bd;
+  border-radius: 17px;
+  background: linear-gradient(125deg,#fbf3e5,#fffaf3);
+}
+
+.about-disclaimer h2 {
+  color: #563344;
+}
+
+.about-disclaimer p {
+  line-height: 1.9;
+  color: #6d5c54;
+}
+
+.about-cta {
+  margin-top: 75px;
+  padding: 55px 25px;
+  text-align: center;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(224,190,131,.18), transparent 60%),
+    linear-gradient(125deg,#351c29,#692b40);
+  color: white;
+}
+
+.about-cta .eyebrow {
+  color: #e6c58c;
+}
+
+.about-cta h2 {
+  margin-top: 15px;
+  color: white;
+  font-size: clamp(27px,4vw,38px);
+}
+
+@media(max-width:700px) {
+  .about-page .about-hero {
+    padding: 48px 22px;
+  }
+
+  .about-intro {
+    grid-template-columns: 1fr;
+    margin: 50px 0;
+  }
+
+  .about-feature-grid,
+  .model-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-feature-grid article,
+  .model-card {
+    padding: 25px;
+  }
+
+  .model-section,
+  .technology-section,
+  .about-disclaimer {
+    margin-top: 50px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .about-page * {
+    transition: none !important;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="about-page">
+
+  <div class="about-hero">
+    <span class="eyebrow">THE THINKING BEHIND BETTER SHOPPING</span>
+    <h1>Technology shopping, <span>made intelligent.</span></h1>
+    <p>
+      ShopSage AI brings product discovery, intelligent recommendations
+      and review intelligence together to help people make more informed
+      technology decisions.
+    </p>
+    <a href="{{ url_for('search') }}">Explore the collection ↗</a>
+  </div>
+
+  <section class="about-intro">
+    <div>
+      <span class="eyebrow">OUR PURPOSE</span>
+      <h2>Less confusion.<br>More confident decisions.</h2>
+    </div>
+    <p>
+      Choosing a laptop involves more than comparing prices.
+      Specifications, performance, customer feedback and personal
+      requirements all matter. ShopSage AI aims to bring these
+      details into one accessible shopping experience.
+    </p>
+  </section>
+
+  <section class="about-features">
+    <div class="section-heading">
+      <span class="eyebrow">THE SHOPPING EXPERIENCE</span>
+      <h2>One platform. Smarter decisions.</h2>
+      <p>Four connected parts of the ShopSage experience.</p>
+    </div>
+
+    <div class="about-feature-grid">
+      <article>
+        <span>01 / DISCOVERY</span>
+        <div class="card-icon">⌕</div>
+        <h3>Smart product discovery</h3>
+        <p>Explore relevant laptops through product search, specifications and preferences.</p>
+      </article>
+
+      <article>
+        <span>02 / EVALUATION</span>
+        <div class="card-icon">⇄</div>
+        <h3>Side-by-side comparison</h3>
+        <p>Evaluate product prices, processors, memory and categories in one place.</p>
+      </article>
+
+      <article>
+        <span>03 / UNDERSTANDING</span>
+        <div class="card-icon">✧</div>
+        <h3>Review intelligence</h3>
+        <p>Understand customer opinions through sentiment and aspect-based review analysis.</p>
+      </article>
+
+      <article>
+        <span>04 / DECISION SUPPORT</span>
+        <div class="card-icon">✦</div>
+        <h3>AI-assisted recommendations</h3>
+        <p>Use product information and customer preferences to support informed choices.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="model-section">
+    <div class="section-heading">
+      <span class="eyebrow">BEHIND THE EXPERIENCE</span>
+      <h2>The intelligence approach</h2>
+      <p>Machine-learning techniques planned for the project.</p>
+    </div>
+
+    <div class="model-grid">
+      <article class="model-card">
+        <span class="model-number">MODEL 01</span>
+        <div class="card-icon">⌕</div>
+        <h3>Product retrieval</h3>
+        <p>
+          TF-IDF and cosine similarity can identify products
+          relevant to search terms and product descriptions.
+        </p>
+        <span class="model-type">TEXT SIMILARITY</span>
+      </article>
+
+      <article class="model-card">
+        <span class="model-number">MODEL 02</span>
+        <div class="card-icon">◉</div>
+        <h3>Sentiment classification</h3>
+        <p>
+          TF-IDF with Logistic Regression provides a baseline
+          approach for classifying customer review sentiment.
+        </p>
+        <span class="model-type">CLASSIFICATION</span>
+      </article>
+
+      <article class="model-card">
+        <span class="model-number">MODEL 03</span>
+        <div class="card-icon">▤</div>
+        <h3>Aspect-based analysis</h3>
+        <p>
+          Customer feedback can be grouped into themes such as
+          battery, display, performance and build quality.
+        </p>
+        <span class="model-type">REVIEW INTELLIGENCE</span>
+      </article>
+
+      <article class="model-card">
+        <span class="model-number">MODEL 04</span>
+        <div class="card-icon">✦</div>
+        <h3>Recommendation logic</h3>
+        <p>
+          Product attributes and user preferences can help
+          identify suitable shopping options.
+        </p>
+        <span class="model-type">DECISION SUPPORT</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="technology-section">
+    <span class="eyebrow">PROJECT TECHNOLOGY</span>
+    <h2>Built with practical technologies.</h2>
+
+    <div class="technology-list">
+      <span>Python</span>
+      <span>Flask</span>
+      <span>SQLite</span>
+      <span>HTML5</span>
+      <span>CSS3</span>
+      <span>JavaScript</span>
+      <span>Machine Learning</span>
+    </div>
+  </section>
+
+  <section class="about-disclaimer">
+    <span class="eyebrow">TRANSPARENCY MATTERS</span>
+    <h2>Technology with honest expectations.</h2>
+    <p>
+      ShopSage AI is an academic shopping-assistance prototype.
+      Product listings, review examples and displayed scores may
+      contain demonstration data until verified datasets and
+      trained models are connected.
+    </p>
+    <p>
+      Machine-learning recommendations are intended to support
+      decisions, not guarantee product quality or purchasing outcomes.
+      Model availability, data coverage and confidence should be
+      communicated clearly.
+    </p>
+    <p>
+      <strong>Current demonstration:</strong>
+      Some features use illustrative data and are not connected
+      to live customer feedback.
+    </p>
+  </section>
+
+  <div class="about-cta">
+    <span class="eyebrow">YOUR NEXT DEVICE STARTS HERE</span>
+    <h2>Find what fits your world.</h2>
+    <a href="{{ url_for('search') }}">Start exploring ↗</a>
+  </div>
+
+</section>
+{% endblock %}

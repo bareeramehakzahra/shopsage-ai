@@ -1,0 +1,219 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — ShopSage AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
+<style>
+.detail-image {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+.detail-image img {
+  max-width: 100%;
+  max-height: 380px;
+  object-fit: contain;
+}
+.product-image-fallback {
+  display: none;
+  text-align: center;
+  padding: 55px 20px;
+  color: #765b48;
+}
+.product-image-fallback span {
+  display: block;
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+.detail-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.detail-secondary {
+  cursor: pointer;
+}
+.detail-lower a {
+  display: inline-block;
+}
+.spec-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+@media(max-width:600px) {
+  .detail-actions > * { width: 100%; }
+  .spec-list div { flex-wrap: wrap; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="product-page">
+
+  <div class="product-breadcrumb">
+    <a href="{{ url_for('home') }}">Home</a> /
+    <a href="{{ url_for('search') }}">Laptops</a> /
+    {{ product.name }}
+  </div>
+
+  <div class="product-detail-layout">
+
+    <div class="detail-image">
+      <span class="detail-tag">{{ product.brand }}</span>
+
+      {% if product.image_url %}
+      <img
+        src="{{ product.image_url }}"
+        alt="{{ product.brand }} {{ product.name }} laptop"
+        loading="eager"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      {% endif %}
+
+      <div class="product-image-fallback">
+        <span>▱</span>
+        <strong>{{ product.brand }} {{ product.name }}</strong>
+        <p>Product image currently unavailable</p>
+      </div>
+    </div>
+
+    <div class="detail-content">
+
+      <span class="eyebrow">SHOPSAGE SELECT</span>
+
+      <h1>{{ product.name }}</h1>
+
+      <p class="detail-category">{{ product.category }}</p>
+
+      <div class="detail-price">
+        {{ product.currency }} {{ "{:,.0f}".format(product.price) }}
+      </div>
+
+      <p class="price-note">
+        Demo listing · Price for project preview
+      </p>
+
+      <div class="detail-actions">
+        <button class="detail-primary" type="button" id="addCompare">
+          + Add to comparison
+        </button>
+
+        <a class="detail-secondary" href="{{ url_for('reviews') }}">
+          Explore review insights ↗
+        </a>
+      </div>
+
+      <p id="compare-message" role="status" aria-live="polite"></p>
+
+      <div class="detail-divider"></div>
+
+      <h2>Key specifications</h2>
+
+      <div class="spec-list">
+
+        <div>
+          <span>Brand</span>
+          <strong>{{ product.brand or 'Not available' }}</strong>
+        </div>
+
+        <div>
+          <span>Processor</span>
+          <strong>{{ product.processor or 'Not available' }}</strong>
+        </div>
+
+        <div>
+          <span>Memory</span>
+          <strong>{{ product.ram or 'Not available' }}</strong>
+        </div>
+
+        <div>
+          <span>Category</span>
+          <strong>{{ product.category or 'Not available' }}</strong>
+        </div>
+
+        <div>
+          <span>Storage</span>
+          <strong>{{ product.storage or 'Not available' }}</strong>
+        </div>
+
+        <div>
+          <span>Graphics</span>
+          <strong>{{ product.gpu or 'Not available' }}</strong>
+        </div>
+
+        <div>
+          <span>Operating System</span>
+          <strong>{{ product.os or 'Not available' }}</strong>
+        </div>
+
+        <div>
+          <span>Weight</span>
+          <strong>{{ product.weight or 'Not available' }}</strong>
+        </div>
+
+      </div>
+
+      <div class="ai-note">
+        <span class="ai-note-mark">S</span>
+        <div>
+          <strong>ShopSage insight</strong>
+          <p>
+            Review the available specifications and compare this laptop
+            with other options before making your decision.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <section class="detail-lower">
+    <span class="eyebrow">MAKE AN INFORMED DECISION</span>
+    <h2>Technology that fits your world.</h2>
+    <p>
+      Compare specifications, explore customer feedback and discover
+      whether this laptop matches your requirements.
+    </p>
+
+    <a href="{{ url_for('search') }}">Explore more laptops ↗</a>
+  </section>
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('addCompare').addEventListener('click', function () {
+  const message = document.getElementById('compare-message');
+  let ids = [];
+
+  try {
+    ids = JSON.parse(localStorage.getItem('shopsageCompare') || '[]');
+    if (!Array.isArray(ids)) ids = [];
+  } catch (error) {
+    ids = [];
+  }
+
+  const id = Number('{{ product.id }}');
+
+  if (ids.includes(id)) {
+    window.location.href = '/comparison?ids=' + ids.join(',');
+    return;
+  }
+
+  if (ids.length >= 3) {
+    message.textContent = 'You can compare up to 3 laptops. Remove one first.';
+    return;
+  }
+
+  ids.push(id);
+  localStorage.setItem('shopsageCompare', JSON.stringify(ids));
+
+  window.location.href = '/comparison?ids=' + ids.join(',');
+});
+</script>
+{% endblock %}

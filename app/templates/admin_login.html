@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login — ShopSage AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-login.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="admin-login-page">
+    <div class="login-decoration">
+        <span class="login-orbit orbit-one"></span>
+        <span class="login-orbit orbit-two"></span>
+        <div class="login-brand-mark">S</div>
+        <span class="login-decoration-label">SHOPSAGE AI</span>
+        <h2>Intelligence deserves<br><span>better management.</span></h2>
+        <p>Manage your catalogue, monitor data quality and oversee the shopping intelligence experience.</p>
+        <div class="login-decoration-footer">
+            <span>ADMINISTRATION PORTAL</span>
+            <span>01 / SECURE ACCESS</span>
+        </div>
+    </div>
+
+    <div class="login-form-side">
+        <div class="login-form-wrap">
+            <span class="login-eyebrow">WELCOME BACK</span>
+            <h1>Admin <span>sign in.</span></h1>
+            <p class="login-subtitle">Enter your credentials to access the administration workspace.</p>
+
+            <form class="admin-login-form" action="#" method="POST">
+                <div class="login-field">
+                    <label for="admin-email">Email address</label>
+                    <input
+                        type="email"
+                        id="admin-email"
+                        name="email"
+                        placeholder="admin@shopsage.ai"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="login-field">
+                    <label for="admin-password">Password</label>
+                    <div class="password-input-wrap">
+                        <input
+                            type="password"
+                            id="admin-password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button type="button" class="password-toggle" id="password-toggle">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-submit">
+                    Sign in to dashboard <span>↗</span>
+                </button>
+            </form>
+
+            <div class="login-security-note">
+                <span class="security-icon">◇</span>
+                <span>Restricted access · Authorized administrators only</span>
+            </div>
+
+            <a href="{{ url_for('home') }}" class="back-to-store">← Back to ShopSage AI</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const passwordInput = document.getElementById("admin-password");
+    const passwordToggle = document.getElementById("password-toggle");
+
+    passwordToggle.addEventListener("click", () => {
+        const isPassword = passwordInput.type === "password";
+        passwordInput.type = isPassword ? "text" : "password";
+        passwordToggle.textContent = isPassword ? "Hide" : "Show";
+    });
+</script>
+{% endblock %}

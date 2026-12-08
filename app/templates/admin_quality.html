@@ -1,0 +1,44 @@
+
+{% extends "admin_base.html" %}
+{% block title %}Data Quality — ShopSage Admin{% endblock %}
+
+{% block content %}
+<section class="admin-heading">
+    <div>
+        <span class="admin-eyebrow">DATA RELIABILITY</span>
+        <h1>Dataset health</h1>
+        <p>Review coverage, missing values and catalogue data quality.</p>
+    </div>
+    <span class="status-pill status-pending">Awaiting dataset</span>
+</section>
+
+<section class="admin-stat-grid">
+    <article class="admin-stat-card"><span class="stat-label">TOTAL RECORDS</span><strong>—</strong><small>Dataset size</small></article>
+    <article class="admin-stat-card"><span class="stat-label">MISSING VALUES</span><strong>—</strong><small>Incomplete fields</small></article>
+    <article class="admin-stat-card"><span class="stat-label">DUPLICATE RECORDS</span><strong>—</strong><small>Potential duplicates</small></article>
+    <article class="admin-stat-card"><span class="stat-label">FIELD COVERAGE</span><strong>—</strong><small>Required field completeness</small></article>
+</section>
+
+<section class="admin-panel">
+    <div class="panel-heading">
+        <div><span class="admin-eyebrow">FIELD ANALYSIS</span><h2>Dataset coverage report</h2></div>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>FIELD NAME</th><th>TOTAL VALUES</th><th>MISSING VALUES</th><th>COVERAGE</th></tr></thead>
+            <tbody><tr><td colspan="4" class="table-empty">Field-level statistics will appear when dataset analysis is connected.</td></tr></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="admin-panel">
+    <span class="admin-eyebrow">DATA GOVERNANCE</span>
+    <h2>Quality checks</h2>
+    <div class="quality-check-list">
+        <div><span>Required field validation</span><span class="status-pill status-pending">Not checked</span></div>
+        <div><span>Duplicate product detection</span><span class="status-pill status-pending">Not checked</span></div>
+        <div><span>Price and attribute validation</span><span class="status-pill status-pending">Not checked</span></div>
+        <div><span>Category consistency</span><span class="status-pill status-pending">Not checked</span></div>
+    </div>
+</section>
+{% endblock %}
