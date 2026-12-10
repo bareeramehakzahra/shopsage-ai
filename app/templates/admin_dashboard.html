@@ -14,24 +14,24 @@
 
 <section class="admin-stat-grid">
     <article class="admin-stat-card">
-        <span class="stat-label">CATALOGUE PRODUCTS</span>
-        <strong>—</strong>
-        <small>Awaiting connected catalogue data</small>
+        <span class="stat-label">ACTIVE PRODUCTS</span>
+        <strong>{{ quality.active_products }}</strong>
+        <small>{{ quality.inactive_products }} inactive · {{ quality.total_products }} total</small>
     </article>
     <article class="admin-stat-card">
-        <span class="stat-label">DATASET RECORDS</span>
-        <strong>—</strong>
-        <small>Awaiting dataset summary</small>
+        <span class="stat-label">CATEGORIES</span>
+        <strong>{{ quality.categories|length }}</strong>
+        <small>Active laptop verticals</small>
     </article>
     <article class="admin-stat-card">
         <span class="stat-label">DATA QUALITY</span>
-        <strong>—</strong>
-        <small>Awaiting validation results</small>
+        <strong>{{ quality.completeness_pct }}%</strong>
+        <small>Catalogue field &amp; spec coverage</small>
     </article>
     <article class="admin-stat-card">
-        <span class="stat-label">LAST IMPORT</span>
-        <strong>—</strong>
-        <small>No import information connected</small>
+        <span class="stat-label">USER FEEDBACK</span>
+        <strong>{{ feedback.total }}</strong>
+        <small>{{ quality.import_history|length }} import log(s) recorded</small>
     </article>
 </section>
 
@@ -43,22 +43,22 @@
         </div>
         <p>Manage product records and maintain catalogue information.</p>
         <div class="admin-action-list">
-            <a href="#" class="admin-action"><span><b>01</b> View product catalogue</span><span>↗</span></a>
-            <a href="#" class="admin-action"><span><b>02</b> Add or update products</span><span>↗</span></a>
-            <a href="#" class="admin-action"><span><b>03</b> Review inactive records</span><span>↗</span></a>
+            <a href="{{ url_for('admin_catalogue') }}" class="admin-action"><span><b>01</b> View &amp; edit product catalogue</span><span>↗</span></a>
+            <a href="{{ url_for('admin_quality') }}" class="admin-action"><span><b>02</b> Inspect dataset quality</span><span>↗</span></a>
+            <a href="{{ url_for('admin_activity') }}" class="admin-action"><span><b>03</b> View admin activity logs</span><span>↗</span></a>
         </div>
     </article>
 
     <article class="admin-panel">
         <div class="panel-heading">
-            <div><span class="admin-eyebrow">DATA PIPELINE</span><h2>Import & validation</h2></div>
+            <div><span class="admin-eyebrow">DATA PIPELINE</span><h2>Import &amp; validation</h2></div>
             <span class="panel-symbol">⇧</span>
         </div>
-        <p>Prepare catalogue data and review validation outcomes.</p>
+        <p>Upload CSV catalogue files and inspect validation outcomes.</p>
         <div class="admin-action-list">
-            <a href="#" class="admin-action"><span><b>01</b> Upload CSV dataset</span><span>↗</span></a>
-            <a href="#" class="admin-action"><span><b>02</b> Review rejected rows</span><span>↗</span></a>
-            <a href="#" class="admin-action"><span><b>03</b> Inspect dataset health</span><span>↗</span></a>
+            <a href="{{ url_for('admin_import') }}" class="admin-action"><span><b>01</b> Upload CSV dataset</span><span>↗</span></a>
+            <a href="{{ url_for('admin_feedback') }}" class="admin-action"><span><b>02</b> Review user feedback</span><span>↗</span></a>
+            <a href="{{ url_for('admin_model') }}" class="admin-action"><span><b>03</b> Model &amp; dataset info</span><span>↗</span></a>
         </div>
     </article>
 </section>
@@ -66,14 +66,14 @@
 <section class="admin-panel">
     <div class="panel-heading">
         <div><span class="admin-eyebrow">SYSTEM TRANSPARENCY</span><h2>Intelligence information</h2></div>
-        <span class="status-pill status-pending">Awaiting integration</span>
+        <span class="status-pill">{{ 'Active' if system_info.models else 'Ready' }}</span>
     </div>
     <div class="system-info-grid">
-        <div><small>Recommendation model</small><strong>Not connected</strong></div>
-        <div><small>Dataset version</small><strong>Not available</strong></div>
-        <div><small>Last model update</small><strong>Not available</strong></div>
-        <div><small>Pipeline status</small><strong>Not connected</strong></div>
+        <div><small>Recommendation model</small><strong>{{ system_info.models[0].model_name if system_info.models else 'tfidf_recommender' }}</strong></div>
+        <div><small>Model version</small><strong>{{ system_info.models[0].version if system_info.models else '1.0' }}</strong></div>
+        <div><small>Active catalogue</small><strong>{{ system_info.active_products }} products</strong></div>
+        <div><small>Pipeline status</small><strong>Connected (SQLite + TF-IDF)</strong></div>
     </div>
-    <p class="admin-disclaimer">System metrics will appear here when the backend supplies verified information.</p>
+    <p class="admin-disclaimer">Metrics are loaded live from SQLite and model_metadata.</p>
 </section>
 {% endblock %}

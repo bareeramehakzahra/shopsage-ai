@@ -1,48 +1,64 @@
-
 {% extends "admin_base.html" %}
 {% block title %}User Feedback — ShopSage Admin{% endblock %}
 
 {% block content %}
 <section class="admin-heading">
     <div>
-        <span class="admin-eyebrow">USER EXPERIENCE</span>
-        <h1>Feedback reporting</h1>
-        <p>Monitor user responses to recommendations and shopping results.</p>
+        <span class="admin-eyebrow">REPORTING</span>
+        <h1>Aggregate user feedback</h1>
+        <p>Summary of optional shopper relevance signals collected across sessions.</p>
     </div>
-    <span class="status-pill status-pending">Awaiting integration</span>
+    <span class="admin-date">{{ feedback.total }} TOTAL EVENTS</span>
 </section>
 
 <section class="admin-stat-grid">
-    <article class="admin-stat-card"><span class="stat-label">TOTAL FEEDBACK</span><strong>—</strong><small>Recorded responses</small></article>
-    <article class="admin-stat-card"><span class="stat-label">USEFUL</span><strong>—</strong><small>Positive relevance feedback</small></article>
-    <article class="admin-stat-card"><span class="stat-label">NOT USEFUL</span><strong>—</strong><small>Negative relevance feedback</small></article>
-    <article class="admin-stat-card"><span class="stat-label">SHORTLISTED</span><strong>—</strong><small>Shortlist interactions</small></article>
+    <article class="admin-stat-card">
+        <span class="stat-label">TOTAL FEEDBACK</span>
+        <strong>{{ feedback.total }}</strong>
+        <small>All recorded relevance signals</small>
+    </article>
+    <article class="admin-stat-card">
+        <span class="stat-label">USEFUL</span>
+        <strong>{{ feedback.by_type.get('useful', 0) }}</strong>
+        <small>Marked useful by shoppers</small>
+    </article>
+    <article class="admin-stat-card">
+        <span class="stat-label">NOT USEFUL</span>
+        <strong>{{ feedback.by_type.get('not_useful', 0) }}</strong>
+        <small>Marked not useful</small>
+    </article>
+    <article class="admin-stat-card">
+        <span class="stat-label">SHORTLISTED</span>
+        <strong>{{ feedback.by_type.get('shortlist', 0) }}</strong>
+        <small>Shortlist actions</small>
+    </article>
 </section>
 
 <section class="admin-panel">
     <div class="panel-heading">
-        <div><span class="admin-eyebrow">FEEDBACK RECORDS</span><h2>Recent user responses</h2></div>
+        <div><span class="admin-eyebrow">TOP INTEREST</span><h2>Most positively rated products</h2></div>
     </div>
-    <div class="admin-table-wrap">
-        <table class="admin-table">
+    <div style="overflow-x:auto;margin-top:14px;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
             <thead>
-                <tr>
-                    <th>DATE</th>
-                    <th>FEEDBACK TYPE</th>
-                    <th>PRODUCT / RESULT</th>
-                    <th>RESPONSE</th>
+                <tr style="text-align:left;border-bottom:1px solid #e6dccf;">
+                    <th style="padding:10px;">Product</th>
+                    <th style="padding:10px;">Brand</th>
+                    <th style="padding:10px;">Positive Signals</th>
                 </tr>
             </thead>
             <tbody>
-                <tr><td colspan="4" class="table-empty">Feedback records will appear when the feedback service is connected.</td></tr>
+                {% for item in feedback.top_products %}
+                <tr style="border-bottom:1px solid #f2ece3;">
+                    <td style="padding:10px;"><strong>{{ item.title }}</strong></td>
+                    <td style="padding:10px;">{{ item.brand or '—' }}</td>
+                    <td style="padding:10px;">{{ item.feedback_count }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" style="padding:14px;">No feedback recorded yet.</td></tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
-</section>
-
-<section class="admin-panel">
-    <span class="admin-eyebrow">PRIVACY & GOVERNANCE</span>
-    <h2>Feedback handling</h2>
-    <p>Feedback reporting should use only the minimum interaction information needed to evaluate recommendation relevance. Avoid exposing unnecessary personal information.</p>
 </section>
 {% endblock %}

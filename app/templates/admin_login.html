@@ -27,14 +27,20 @@
             <h1>Admin <span>sign in.</span></h1>
             <p class="login-subtitle">Enter your credentials to access the administration workspace.</p>
 
-            <form class="admin-login-form" action="#" method="POST">
+            {% if error %}
+            <div style="padding:10px 14px;margin-bottom:14px;border-radius:8px;background:#fbefef;border:1px solid #d9a0a6;color:#8b2c37;font-size:13px;">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form class="admin-login-form" action="{{ url_for('admin_login') }}" method="POST">
                 <div class="login-field">
-                    <label for="admin-email">Email address</label>
+                    <label for="admin-email">Username or email</label>
                     <input
-                        type="email"
+                        type="text"
                         id="admin-email"
-                        name="email"
-                        placeholder="admin@shopsage.ai"
+                        name="username"
+                        placeholder="admin"
                         autocomplete="username"
                         required
                     >

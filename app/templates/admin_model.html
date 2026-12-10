@@ -1,48 +1,66 @@
-
 {% extends "admin_base.html" %}
 {% block title %}Model Information — ShopSage Admin{% endblock %}
 
 {% block content %}
 <section class="admin-heading">
     <div>
-        <span class="admin-eyebrow">SYSTEM TRANSPARENCY</span>
-        <h1>Model information</h1>
-        <p>Review recommendation technology, model versions and dataset details.</p>
-    </div>
-    <span class="status-pill status-pending">Awaiting integration</span>
-</section>
-
-<section class="admin-panel">
-    <span class="admin-eyebrow">RECOMMENDATION ENGINE</span>
-    <h2>Model overview</h2>
-    <div class="system-info-grid">
-        <div><small>Model name</small><strong>Not connected</strong></div>
-        <div><small>Model version</small><strong>Not available</strong></div>
-        <div><small>Retrieval method</small><strong>Not available</strong></div>
-        <div><small>Last updated</small><strong>Not available</strong></div>
+        <span class="admin-eyebrow">TRANSPARENCY</span>
+        <h1>Data &amp; model information</h1>
+        <p>Supported categories, disclosed dataset provenance, model versions, and known limitations.</p>
     </div>
 </section>
 
-<section class="admin-panel">
-    <span class="admin-eyebrow">DATASET INFORMATION</span>
-    <h2>Data version and coverage</h2>
-    <div class="system-info-grid">
-        <div><small>Dataset version</small><strong>Not available</strong></div>
-        <div><small>Dataset size</small><strong>Not available</strong></div>
-        <div><small>Last processed</small><strong>Not available</strong></div>
-        <div><small>Data source</small><strong>Not available</strong></div>
+<section class="admin-panel" style="margin-bottom:24px;">
+    <div class="panel-heading">
+        <div><span class="admin-eyebrow">CATALOGUE &amp; MODELS</span><h2>Active configuration</h2></div>
+    </div>
+    <div class="system-info-grid" style="margin-top:14px;">
+        <div><small>Product vertical</small><strong>{{ system_info.vertical }}</strong></div>
+        <div><small>Active products</small><strong>{{ system_info.active_products }}</strong></div>
+        <div><small>Stored reviews</small><strong>{{ system_info.review_count }}</strong></div>
+        <div><small>Supported categories</small><strong>{{ system_info.supported_categories|join(', ') }}</strong></div>
+    </div>
+    <p style="margin-top:14px;font-size:13px;"><strong>Dataset sources:</strong> {{ system_info.dataset_sources|join(', ') or 'None recorded' }}</p>
+</section>
+
+<section class="admin-panel" style="margin-bottom:24px;">
+    <div class="panel-heading">
+        <div><span class="admin-eyebrow">REGISTERED MODELS</span><h2>Model metadata</h2></div>
+    </div>
+    <div style="overflow-x:auto;margin-top:14px;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+                <tr style="text-align:left;border-bottom:1px solid #e6dccf;">
+                    <th style="padding:10px;">Model</th>
+                    <th style="padding:10px;">Version</th>
+                    <th style="padding:10px;">Metrics</th>
+                    <th style="padding:10px;">Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in system_info.models %}
+                <tr style="border-bottom:1px solid #f2ece3;">
+                    <td style="padding:10px;"><strong>{{ m.model_name }}</strong></td>
+                    <td style="padding:10px;">{{ m.version }}</td>
+                    <td style="padding:10px;">{{ m.metrics }}</td>
+                    <td style="padding:10px;">{{ m.updated_at }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" style="padding:14px;">No model metadata recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </section>
 
 <section class="admin-panel">
-    <span class="admin-eyebrow">EXPLAINABILITY</span>
-    <h2>Recommendation transparency</h2>
-    <p>The recommendation interface should explain why a product is relevant using available product attributes and ranking signals.</p>
-    <div class="quality-check-list">
-        <div><span>Recommendation explanations</span><span class="status-pill status-pending">Not connected</span></div>
-        <div><span>Product attribute evidence</span><span class="status-pill status-pending">Not connected</span></div>
-        <div><span>Confidence and uncertainty information</span><span class="status-pill status-pending">Not connected</span></div>
+    <div class="panel-heading">
+        <div><span class="admin-eyebrow">DISCLOSURE</span><h2>Known limitations</h2></div>
     </div>
-    <p class="admin-disclaimer">This page displays the intended information structure. Actual model details must be supplied by the integrated system.</p>
+    <ul style="margin-top:12px;padding-left:20px;line-height:1.8;font-size:13px;">
+        {% for lim in system_info.limitations %}
+        <li>{{ lim }}</li>
+        {% endfor %}
+    </ul>
 </section>
 {% endblock %}

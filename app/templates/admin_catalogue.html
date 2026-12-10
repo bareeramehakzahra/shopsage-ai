@@ -1,37 +1,110 @@
-
 {% extends "admin_base.html" %}
-{% block title %}Catalogue Management — ShopSage Admin{% endblock %}
+{% block title %}Catalogue — ShopSage Admin{% endblock %}
 
 {% block content %}
 <section class="admin-heading">
     <div>
-        <span class="admin-eyebrow">PRODUCT DATA</span>
-        <h1>Catalogue management</h1>
-        <p>Maintain product records, attributes and catalogue availability.</p>
+        <span class="admin-eyebrow">DATA MANAGEMENT</span>
+        <h1>Product catalogue</h1>
+        <p>Add new listings, inspect specifications, and activate or deactivate products.</p>
     </div>
-    <button class="admin-primary-button" type="button" disabled>＋ Add product</button>
+    <span class="admin-date">{{ products|length }} TOTAL RECORDS</span>
+</section>
+
+<section class="admin-panel" style="margin-bottom:24px;">
+    <div class="panel-heading">
+        <div><span class="admin-eyebrow">NEW ENTRY</span><h2>Add product</h2></div>
+    </div>
+    <form id="add-product-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px;">
+        <input type="text" name="title" placeholder="Product title *" required style="padding:10px;border:1px solid #d9cbb8;border-radius:8px;">
+        <input type="text" name="brand" placeholder="Brand (e.g. Dell)" style="padding:10px;border:1px solid #d9cbb8;border-radius:8px;">
+        <input type="text" name="category" placeholder="Category *" required style="padding:10px;border:1px solid #d9cbb8;border-radius:8px;">
+        <input type="number" step="0.01" min="0" name="price" placeholder="Price (EUR) *" required style="padding:10px;border:1px solid #d9cbb8;border-radius:8px;">
+        <input type="text" name="cpu" placeholder="CPU (optional)" style="padding:10px;border:1px solid #d9cbb8;border-radius:8px;">
+        <input type="text" name="ram" placeholder="RAM (optional)" style="padding:10px;border:1px solid #d9cbb8;border-radius:8px;">
+        <button type="submit" style="padding:10px 16px;background:#541c2b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">+ Add product</button>
+    </form>
+    <p id="add-product-msg" style="margin-top:10px;font-size:13px;color:#438568;"></p>
 </section>
 
 <section class="admin-panel">
-    <div class="catalogue-toolbar">
-        <div class="catalogue-search">
-            <input type="search" placeholder="Search product catalogue..." aria-label="Search catalogue">
-        </div>
-        <select aria-label="Filter product status">
-            <option>All records</option>
-            <option>Active</option>
-            <option>Inactive</option>
-        </select>
+    <div class="panel-heading">
+        <div><span class="admin-eyebrow">CATALOGUE RECORDS</span><h2>All products</h2></div>
     </div>
-
-    <div class="admin-table-wrap">
-        <table class="admin-table">
-            <thead><tr><th>PRODUCT</th><th>BRAND</th><th>CATEGORY</th><th>PRICE</th><th>STATUS</th><th>ACTION</th></tr></thead>
+    <div style="overflow-x:auto;margin-top:14px;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+                <tr style="text-align:left;border-bottom:1px solid #e6dccf;">
+                    <th style="padding:10px;">ID</th>
+                    <th style="padding:10px;">Title</th>
+                    <th style="padding:10px;">Brand</th>
+                    <th style="padding:10px;">Category</th>
+                    <th style="padding:10px;">Price</th>
+                    <th style="padding:10px;">Status</th>
+                    <th style="padding:10px;">Action</th>
+                </tr>
+            </thead>
             <tbody>
-                <tr><td colspan="6" class="table-empty">Catalogue records will appear when connected to the database.</td></tr>
+                {% for p in products %}
+                <tr style="border-bottom:1px solid #f2ece3;">
+                    <td style="padding:10px;">#{{ p.id }}</td>
+                    <td style="padding:10px;"><strong>{{ p.title }}</strong></td>
+                    <td style="padding:10px;">{{ p.brand or '—' }}</td>
+                    <td style="padding:10px;">{{ p.category }}</td>
+                    <td style="padding:10px;">{{ p.currency }} {{ "{:,.2f}".format(p.price) }}</td>
+                    <td style="padding:10px;">
+                        <span class="status-pill">{{ 'Active' if p.is_active else 'Inactive' }}</span>
+                    </td>
+                    <td style="padding:10px;">
+                        <button type="button" class="toggle-active-btn" data-id="{{ p.id }}" data-active="{{ p.is_active }}" style="padding:6px 10px;border:1px solid #8b3442;border-radius:6px;background:transparent;color:#541c2b;cursor:pointer;">
+                            {{ 'Deactivate' if p.is_active else 'Activate' }}
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
-    <p class="admin-disclaimer">Product creation, editing and deactivation require backend integration.</p>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const payload = {
+        title: form.title.value,
+        brand: form.brand.value,
+        category: form.category.value,
+        price: Number(form.price.value),
+        attributes: { CPU: form.cpu.value, RAM: form.ram.value }
+    };
+    const res = await fetch('/api/admin/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    const msg = document.getElementById('add-product-msg');
+    if (res.ok) {
+        msg.textContent = 'Product added successfully. Reloading...';
+        setTimeout(() => window.location.reload(), 500);
+    } else {
+        const err = await res.json().catch(() => ({}));
+        msg.style.color = '#a44e50';
+        msg.textContent = err.error || 'Could not create product.';
+    }
+});
+
+document.querySelectorAll('.toggle-active-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        const isActive = btn.dataset.active === '1';
+        const url = isActive ? `/api/admin/products/${id}` : `/api/admin/products/${id}/activate`;
+        const method = isActive ? 'DELETE' : 'POST';
+        const res = await fetch(url, { method });
+        if (res.ok) window.location.reload();
+    });
+});
+</script>
 {% endblock %}

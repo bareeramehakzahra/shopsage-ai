@@ -1,4 +1,14 @@
-from flask import Flask, abort, jsonify, render_template, request
+from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
+from app.services.admin_service import (
+    authenticate_admin,
+    get_admin_logs,
+    get_data_quality_report,
+    get_system_model_info,
+    import_csv_text,
+    list_all_products_admin,
+    log_admin_action,
+)
+from app.services.interaction_service import get_feedback_summary, get_preferences
 from app.services.product_service import get_categories_and_brands, get_product_by_id
 from app.services.recommendation_service import get_recommendations
 from database.db import get_connection
@@ -17,7 +27,8 @@ CATEGORY_IMAGES = {
 def _to_template_product(product: dict, explanation: str | None = None) -> dict:
     attrs = product.get("attributes", {})
     category = product.get("category") or ""
-    image_url = product.get("image") or CATEGORY_IMAGES.get(category.lower(), "/static/images/notebook.jpg")
+    fallback_image = CATEGORY_IMAGES.get(category.lower(), "/static/images/notebook.jpg")
+    image_url = product.get("image") or fallback_image
     return {
         "id": product["id"],
         "name": product["title"],
@@ -26,6 +37,7 @@ def _to_template_product(product: dict, explanation: str | None = None) -> dict:
         "price": product.get("price") or 0.0,
         "currency": product.get("currency") or "EUR",
         "image_url": image_url,
+        "fallback_image": fallback_image,
         "processor": attrs.get("CPU") or "",
         "ram": attrs.get("RAM") or "",
         "storage": attrs.get("Storage") or "",
@@ -36,6 +48,7 @@ def _to_template_product(product: dict, explanation: str | None = None) -> dict:
         "source": product.get("source") or "",
         "updated_at": product.get("updated_at") or "",
         "explanation": explanation or "",
+        "budget_note": "",
     }
 
 
@@ -117,13 +130,41 @@ def register_page_routes(app: Flask) -> None:
 
     @app.get("/search")
     def search():
+        sid = session.get("shopsage_session_id")
+        saved_prefs = get_preferences(sid) if sid else {}
+
         query = request.args.get("q", "").strip()
         selected_brands = request.args.getlist("brand")
         selected_categories = request.args.getlist("category")
         selected_processors = request.args.getlist("processor")
         min_price = _parse_optional_float(request.args.get("min_price"))
         max_price = _parse_optional_float(request.args.get("max_price"))
+        target_budget = _parse_optional_float(request.args.get("target_budget"))
         sort_by = request.args.get("sort", "featured").strip()
+
+        using_saved_prefs = False
+        has_explicit_params = any([
+            query,
+            selected_brands,
+            selected_categories,
+            selected_processors,
+            min_price is not None,
+            max_price is not None,
+            target_budget is not None,
+        ])
+
+        if not has_explicit_params and saved_prefs:
+            using_saved_prefs = True
+            if saved_prefs.get("brand"):
+                selected_brands = [saved_prefs["brand"]]
+            if saved_prefs.get("category"):
+                selected_categories = [saved_prefs["category"]]
+            if saved_prefs.get("min_price"):
+                min_price = _parse_optional_float(saved_prefs["min_price"])
+            if saved_prefs.get("max_price"):
+                max_price = _parse_optional_float(saved_prefs["max_price"])
+            if saved_prefs.get("target_budget"):
+                target_budget = _parse_optional_float(saved_prefs["target_budget"])
 
         all_products = _load_all_template_products()
         by_id = {p["id"]: p for p in all_products}
@@ -139,7 +180,7 @@ def register_page_routes(app: Flask) -> None:
                     ranked.append(entry)
             products = ranked
         else:
-            products = all_products
+            products = [dict(p) for p in all_products]
 
         products = _filter_products(
             products=products,
@@ -149,6 +190,19 @@ def register_page_routes(app: Flask) -> None:
             min_price=min_price,
             max_price=max_price,
         )
+
+        if target_budget is not None:
+            for item in products:
+                diff = item["price"] - target_budget
+                if diff <= 0:
+                    item["budget_note"] = f"Within your {item['currency']} {target_budget:,.0f} budget"
+                else:
+                    item["budget_note"] = f"{item['currency']} {diff:,.0f} above your {item['currency']} {target_budget:,.0f} budget"
+            if sort_by == "featured":
+                products = sorted(
+                    products,
+                    key=lambda p: (0 if p["price"] <= target_budget else 1, abs(p["price"] - target_budget)),
+                )
 
         if sort_by == "price_low":
             products = sorted(products, key=lambda p: p["price"])
@@ -163,6 +217,9 @@ def register_page_routes(app: Flask) -> None:
             products=products,
             available_brands=meta["brands"],
             available_categories=meta["categories"],
+            saved_prefs=saved_prefs,
+            using_saved_prefs=using_saved_prefs,
+            active_target_budget=target_budget,
         )
 
     @app.get("/product/<int:product_id>")
@@ -199,10 +256,97 @@ def register_page_routes(app: Flask) -> None:
     def about():
         return render_template("about.html")
 
-    @app.get("/admin/login")
+    @app.route("/admin/login", methods=["GET", "POST"])
     def admin_login():
-        return render_template("admin_login.html")
+        if session.get("admin_id"):
+            return redirect(url_for("admin_dashboard"))
+        error = None
+        if request.method == "POST":
+            identifier = request.form.get("username") or request.form.get("email") or ""
+            password = request.form.get("password") or ""
+            admin = authenticate_admin(identifier, password)
+            if admin is None:
+                error = "Invalid administrator username or password."
+            else:
+                session["admin_id"] = admin["id"]
+                session["admin_username"] = admin["username"]
+                log_admin_action(admin["id"], "Admin signed in via web portal")
+                return redirect(url_for("admin_dashboard"))
+        return render_template("admin_login.html", error=error)
+
+    @app.get("/admin/logout")
+    def admin_logout():
+        admin_id = session.get("admin_id")
+        if admin_id:
+            log_admin_action(admin_id, "Admin signed out via web portal")
+        session.pop("admin_id", None)
+        session.pop("admin_username", None)
+        return redirect(url_for("admin_login"))
 
     @app.get("/admin")
     def admin_dashboard():
-        return render_template("admin_dashboard.html")
+        if not session.get("admin_id"):
+            return redirect(url_for("admin_login"))
+        return render_template(
+            "admin_dashboard.html",
+            quality=get_data_quality_report(),
+            system_info=get_system_model_info(),
+            feedback=get_feedback_summary(),
+        )
+
+    @app.get("/admin/catalogue")
+    def admin_catalogue():
+        if not session.get("admin_id"):
+            return redirect(url_for("admin_login"))
+        return render_template(
+            "admin_catalogue.html",
+            products=list_all_products_admin(),
+        )
+
+    @app.route("/admin/import", methods=["GET", "POST"])
+    def admin_import():
+        if not session.get("admin_id"):
+            return redirect(url_for("admin_login"))
+        report = None
+        error = None
+        if request.method == "POST":
+            uploaded = request.files.get("file")
+            if not uploaded or not uploaded.filename:
+                error = "Please select a CSV file to upload."
+            else:
+                try:
+                    csv_text = uploaded.read().decode("utf-8-sig")
+                    report = import_csv_text(uploaded.filename, csv_text, session.get("admin_id"))
+                except UnicodeDecodeError:
+                    error = "CSV file must be UTF-8 encoded."
+        quality = get_data_quality_report()
+        return render_template(
+            "admin_import.html",
+            report=report,
+            error=error,
+            import_history=quality["import_history"],
+        )
+
+    @app.get("/admin/quality")
+    def admin_quality():
+        if not session.get("admin_id"):
+            return redirect(url_for("admin_login"))
+        return render_template("admin_quality.html", quality=get_data_quality_report())
+
+    @app.get("/admin/feedback")
+    def admin_feedback():
+        if not session.get("admin_id"):
+            return redirect(url_for("admin_login"))
+        return render_template("admin_feedback.html", feedback=get_feedback_summary())
+
+    @app.get("/admin/model")
+    def admin_model():
+        if not session.get("admin_id"):
+            return redirect(url_for("admin_login"))
+        return render_template("admin_model.html", system_info=get_system_model_info())
+
+    @app.get("/admin/activity")
+    def admin_activity():
+        if not session.get("admin_id"):
+            return redirect(url_for("admin_login"))
+        return render_template("admin_activity.html", logs=get_admin_logs())

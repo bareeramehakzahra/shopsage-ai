@@ -94,7 +94,7 @@
       </div>
 
       <p class="price-note">
-        Demo listing · Price for project preview
+        Source: {{ product.source or 'Local catalogue' }} · Updated: {{ product.updated_at or 'Not available' }}
       </p>
 
       <div class="detail-actions">
@@ -105,6 +105,14 @@
         <a class="detail-secondary" href="{{ url_for('reviews') }}">
           Explore review insights ↗
         </a>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap;">
+        <span style="font-size:12px;color:#765b48;">Was this listing helpful?</span>
+        <button type="button" class="detail-feedback-btn" data-feedback-type="useful" style="padding:6px 12px;font-size:12px;border:1px solid #d9cbb8;border-radius:6px;background:#faf8f4;color:#541c2b;cursor:pointer;">Useful</button>
+        <button type="button" class="detail-feedback-btn" data-feedback-type="not_useful" style="padding:6px 12px;font-size:12px;border:1px solid #d9cbb8;border-radius:6px;background:#faf8f4;color:#765b48;cursor:pointer;">Not useful</button>
+        <button type="button" class="detail-feedback-btn" data-feedback-type="shortlist" style="padding:6px 12px;font-size:12px;border:1px solid #8b3442;border-radius:6px;background:#fff;color:#541c2b;cursor:pointer;">Shortlist</button>
+        <span id="detail-feedback-msg" style="font-size:12px;color:#438568;"></span>
       </div>
 
       <p id="compare-message" role="status" aria-live="polite"></p>
@@ -214,6 +222,23 @@ document.getElementById('addCompare').addEventListener('click', function () {
   localStorage.setItem('shopsageCompare', JSON.stringify(ids));
 
   window.location.href = '/comparison?ids=' + ids.join(',');
+});
+
+document.querySelectorAll('.detail-feedback-btn').forEach(btn => {
+  btn.addEventListener('click', async function () {
+    const res = await fetch('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        product_id: Number('{{ product.id }}'),
+        feedback_type: btn.dataset.feedbackType
+      })
+    });
+    const msg = document.getElementById('detail-feedback-msg');
+    if (res.ok) {
+      msg.textContent = 'Thank you — feedback recorded.';
+    }
+  });
 });
 </script>
 {% endblock %}

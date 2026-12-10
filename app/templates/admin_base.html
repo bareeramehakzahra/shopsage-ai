@@ -14,33 +14,33 @@
 </head>
 <body class="admin-body">
     <aside class="admin-sidebar" id="admin-sidebar">
-        <a href="#" class="admin-brand">
+        <a href="{{ url_for('admin_dashboard') }}" class="admin-brand">
             <span class="admin-brand-mark">S</span>
             <span>ShopSage<span>AI</span><small>ADMINISTRATION</small></span>
         </a>
 
         <div class="sidebar-section-label">WORKSPACE</div>
 <nav class="admin-nav">
-    <a href="#" class="active"><span>▦</span> Overview</a>
-    <a href="#"><span>▤</span> Catalogue</a>
-    <a href="#"><span>⇧</span> Data import</a>
-    <a href="#"><span>◫</span> Data quality</a>
-    <a href="#"><span>◷</span> Import history</a>
-    <a href="#"><span>◎</span> User feedback</a>
+    <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}"><span>▦</span> Overview</a>
+    <a href="{{ url_for('admin_catalogue') }}" class="{% if request.endpoint == 'admin_catalogue' %}active{% endif %}"><span>▤</span> Catalogue</a>
+    <a href="{{ url_for('admin_import') }}" class="{% if request.endpoint == 'admin_import' %}active{% endif %}"><span>⇧</span> Data import</a>
+    <a href="{{ url_for('admin_quality') }}" class="{% if request.endpoint == 'admin_quality' %}active{% endif %}"><span>◫</span> Data quality</a>
+    <a href="{{ url_for('admin_feedback') }}" class="{% if request.endpoint == 'admin_feedback' %}active{% endif %}"><span>◎</span> User feedback</a>
 </nav>
 
 <div class="sidebar-section-label">SYSTEM</div>
 <nav class="admin-nav">
-    <a href="#"><span>◎</span> Model information</a>
-    <a href="#"><span>≡</span> Activity logs</a>
+    <a href="{{ url_for('admin_model') }}" class="{% if request.endpoint == 'admin_model' %}active{% endif %}"><span>◎</span> Model information</a>
+    <a href="{{ url_for('admin_activity') }}" class="{% if request.endpoint == 'admin_activity' %}active{% endif %}"><span>≡</span> Activity logs</a>
 </nav>
 
         <div class="sidebar-bottom">
             <div class="admin-user">
                 <div class="admin-avatar">A</div>
-                <div><strong>Administrator</strong><small>Admin account</small></div>
+                <div><strong>{{ session.get('admin_username', 'Administrator') }}</strong><small>Admin account</small></div>
             </div>
-            <a href="{{ url_for('home') }}" class="admin-logout">↗ Exit to storefront</a>
+            <a href="{{ url_for('admin_logout') }}" class="admin-logout">Sign out</a>
+            <a href="{{ url_for('home') }}" class="admin-logout" style="margin-top:6px;">↗ Exit to storefront</a>
         </div>
     </aside>
 

@@ -102,8 +102,19 @@
                         type="number"
                         min="0"
                         name="max_price"
-                        placeholder="e.g. 200000"
+                        placeholder="e.g. 2000"
                         value="{{ request.args.get('max_price', '') }}"
+                    >
+
+                    <label for="target-budget">Target budget (EUR)</label>
+                    <input
+                        class="filter-input"
+                        id="target-budget"
+                        type="number"
+                        min="0"
+                        name="target_budget"
+                        placeholder="e.g. 1200"
+                        value="{{ request.args.get('target_budget', '') or (active_target_budget|int if active_target_budget else '') }}"
                     >
                 </div>
 
@@ -127,6 +138,20 @@
                 <button class="apply-filter" type="submit">
                     Apply filters
                 </button>
+
+                <button class="apply-filter" type="button" id="save-prefs-btn" style="margin-top:8px;background:#fff;color:#541c2b;border:1px solid #8b3442;">
+                    Save as session preferences
+                </button>
+
+                {% if saved_prefs %}
+                <button class="apply-filter" type="button" id="clear-prefs-btn" style="margin-top:8px;background:#f8f5ef;color:#765b48;border:1px solid #d9cbb8;">
+                    Clear session preferences
+                </button>
+                {% endif %}
+
+                <p id="prefs-status" style="font-size:11px;color:#765b48;margin-top:10px;line-height:1.5;">
+                    Preferences are saved only for your current browser session. No account data is stored.
+                </p>
 
             </form>
 
@@ -161,6 +186,7 @@
 
                     <input type="hidden" name="min_price" value="{{ request.args.get('min_price', '') }}">
                     <input type="hidden" name="max_price" value="{{ request.args.get('max_price', '') }}">
+                    <input type="hidden" name="target_budget" value="{{ request.args.get('target_budget', '') }}">
 
                     <select aria-label="Sort products" name="sort" onchange="this.form.submit()">
                         <option value="featured" {% if request.args.get('sort', 'featured') == 'featured' %}selected{% endif %}>Featured</option>
@@ -187,6 +213,7 @@
                             src="{{ product.image_url }}"
                             alt="{{ product.name }}"
                             loading="lazy"
+                            onerror="this.onerror=null;this.src='{{ product.fallback_image }}';"
                         >
                         {% else %}
                         <div style="display:flex;align-items:center;justify-content:center;height:180px;color:#765b48;font-size:13px;">
@@ -209,6 +236,9 @@
                         </h3>
 
                         <p>{{ product.processor or 'Processor N/A' }} · {{ product.ram or 'RAM N/A' }} RAM</p>
+                        {% if product.budget_note %}
+                        <p style="font-size:12px;color:#541c2b;font-weight:600;margin-top:6px;">{{ product.budget_note }}</p>
+                        {% endif %}
                         {% if product.explanation %}
                         <p style="font-size:12px;color:#765b48;margin-top:6px;">{{ product.explanation }}</p>
                         {% endif %}
@@ -225,6 +255,12 @@
                                 + Compare
                             </button>
 
+                        </div>
+
+                        <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
+                            <button type="button" class="feedback-btn" data-product-id="{{ product.id }}" data-feedback-type="useful" style="padding:4px 9px;font-size:11px;border:1px solid #d9cbb8;border-radius:5px;background:#faf8f4;color:#541c2b;cursor:pointer;">Useful</button>
+                            <button type="button" class="feedback-btn" data-product-id="{{ product.id }}" data-feedback-type="not_useful" style="padding:4px 9px;font-size:11px;border:1px solid #d9cbb8;border-radius:5px;background:#faf8f4;color:#765b48;cursor:pointer;">Not useful</button>
+                            <span class="feedback-msg" style="font-size:11px;color:#438568;"></span>
                         </div>
 
                     </div>
@@ -288,6 +324,60 @@ document.querySelectorAll('.compare-button').forEach(button => {
 
     });
 
+});
+
+const savePrefsBtn = document.getElementById('save-prefs-btn');
+if (savePrefsBtn) {
+    savePrefsBtn.addEventListener('click', async () => {
+        const brandEl = document.querySelector('input[name="brand"]:checked');
+        const categoryEl = document.querySelector('input[name="category"]:checked');
+        const payload = {
+            brand: brandEl ? brandEl.value : '',
+            category: categoryEl ? categoryEl.value : '',
+            min_price: document.getElementById('min-price')?.value || '',
+            max_price: document.getElementById('max-price')?.value || '',
+            target_budget: document.getElementById('target-budget')?.value || ''
+        };
+        const res = await fetch('/api/preferences', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const status = document.getElementById('prefs-status');
+        if (res.ok) {
+            status.textContent = 'Session preferences saved for this browser.';
+            setTimeout(() => window.location.href = "{{ url_for('search') }}", 500);
+        } else {
+            const err = await res.json().catch(() => ({}));
+            status.textContent = err.error || 'Could not save preferences.';
+        }
+    });
+}
+
+const clearPrefsBtn = document.getElementById('clear-prefs-btn');
+if (clearPrefsBtn) {
+    clearPrefsBtn.addEventListener('click', async () => {
+        const res = await fetch('/api/preferences', { method: 'DELETE' });
+        if (res.ok) {
+            window.location.href = "{{ url_for('search') }}";
+        }
+    });
+}
+
+document.querySelectorAll('.feedback-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const productId = Number(btn.dataset.productId);
+        const feedbackType = btn.dataset.feedbackType;
+        const msgEl = btn.parentElement.querySelector('.feedback-msg');
+        const res = await fetch('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId, feedback_type: feedbackType })
+        });
+        if (res.ok) {
+            msgEl.textContent = 'Feedback saved';
+        }
+    });
 });
 </script>
 

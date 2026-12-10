@@ -107,7 +107,7 @@
           <th>
             <div class="comparison-product">
               {% if product.image_url %}
-              <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+              <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ product.fallback_image }}';">
               {% endif %}
               <span>{{ product.brand }}</span>
               <h3>
