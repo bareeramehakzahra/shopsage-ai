@@ -8,6 +8,7 @@ from app.routes.interactions import interactions_bp
 from app.routes.pages import register_page_routes
 from app.routes.products import products_bp
 from app.routes.recommendations import recommendations_bp
+from app.routes.reviews import reviews_bp
 from app.services.cart_service import get_cart_item_count
 
 
@@ -22,6 +23,7 @@ def create_app() -> Flask:
     app.register_blueprint(recommendations_bp)
     app.register_blueprint(interactions_bp)
     app.register_blueprint(cart_bp)
+    app.register_blueprint(reviews_bp)
     app.register_blueprint(admin_bp)
 
     @app.context_processor

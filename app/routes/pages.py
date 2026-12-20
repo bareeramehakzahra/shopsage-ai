@@ -1,3 +1,4 @@
+import re
 from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
 from app.routes.interactions import get_or_create_session_id
 from app.services.admin_service import (
@@ -20,6 +21,7 @@ from app.services.cart_service import (
 from app.services.interaction_service import get_feedback_summary, get_preferences
 from app.services.product_service import get_categories_and_brands, get_product_by_id
 from app.services.recommendation_service import get_recommendations
+from app.services.review_service import get_review_summary, list_reviewed_products
 from database.db import get_connection
 
 
@@ -93,11 +95,19 @@ def _load_all_template_products() -> list[dict]:
     return products
 
 
+def _extract_ram_gb(ram_text: str | None) -> int | None:
+    if not ram_text:
+        return None
+    m = re.match(r"(\d+)", str(ram_text).strip())
+    return int(m.group(1)) if m else None
+
+
 def _filter_products(
     products: list[dict],
     brands: list[str],
     categories: list[str],
     processors: list[str],
+    min_ram_gb: int | None,
     min_price: float | None,
     max_price: float | None,
 ) -> list[dict]:
@@ -114,6 +124,10 @@ def _filter_products(
         if processor_terms:
             cpu_text = item["processor"].lower()
             if not any(term in cpu_text for term in processor_terms):
+                continue
+        if min_ram_gb is not None:
+            item_ram = _extract_ram_gb(item.get("ram"))
+            if item_ram is None or item_ram < min_ram_gb:
                 continue
         if min_price is not None and item["price"] < min_price:
             continue
@@ -151,28 +165,36 @@ def register_page_routes(app: Flask) -> None:
         selected_brands = request.args.getlist("brand")
         selected_categories = request.args.getlist("category")
         selected_processors = request.args.getlist("processor")
+        selected_ram = request.args.get("ram", "").strip()
+        selected_use_case = request.args.get("use_case", "").strip()
         min_price = _parse_optional_float(request.args.get("min_price"))
         max_price = _parse_optional_float(request.args.get("max_price"))
         target_budget = _parse_optional_float(request.args.get("target_budget"))
         sort_by = request.args.get("sort", "featured").strip()
+        ignore_prefs = request.args.get("ignore_prefs", "") == "1"
 
         using_saved_prefs = False
-        has_explicit_params = any([
-            query,
+        has_explicit_filters = any([
             selected_brands,
             selected_categories,
             selected_processors,
+            selected_ram,
+            selected_use_case,
             min_price is not None,
             max_price is not None,
             target_budget is not None,
         ])
 
-        if not has_explicit_params and saved_prefs:
+        if not ignore_prefs and not has_explicit_filters and saved_prefs:
             using_saved_prefs = True
             if saved_prefs.get("brand"):
                 selected_brands = [saved_prefs["brand"]]
             if saved_prefs.get("category"):
                 selected_categories = [saved_prefs["category"]]
+            if saved_prefs.get("ram"):
+                selected_ram = saved_prefs["ram"]
+            if saved_prefs.get("use_case"):
+                selected_use_case = saved_prefs["use_case"]
             if saved_prefs.get("min_price"):
                 min_price = _parse_optional_float(saved_prefs["min_price"])
             if saved_prefs.get("max_price"):
@@ -183,8 +205,18 @@ def register_page_routes(app: Flask) -> None:
         all_products = _load_all_template_products()
         by_id = {p["id"]: p for p in all_products}
 
-        if query:
-            rec_payload = get_recommendations(query=query, top_k=20, method="tfidf")
+        effective_query = query
+        if selected_use_case and selected_use_case.lower() not in query.lower():
+            effective_query = f"{query} {selected_use_case}".strip()
+
+        search_message = ""
+        filters_applied: list[str] = []
+        fallback_options: list[dict] = []
+
+        if effective_query:
+            rec_payload = get_recommendations(query=effective_query, top_k=20, method="tfidf")
+            search_message = rec_payload.get("message", "")
+            filters_applied = rec_payload.get("filters_applied", [])
             ranked = []
             for rec_item in rec_payload.get("results", []):
                 db_id = rec_item.get("db_id")
@@ -192,18 +224,32 @@ def register_page_routes(app: Flask) -> None:
                     entry = dict(by_id[db_id])
                     entry["explanation"] = rec_item.get("explanation", "")
                     ranked.append(entry)
+            for fb in rec_payload.get("fallback_options", []):
+                db_id = fb.get("db_id")
+                if db_id in by_id:
+                    fb_entry = dict(by_id[db_id])
+                    fb_entry["reason"] = fb.get("reason", "")
+                    fallback_options.append(fb_entry)
             products = ranked
         else:
             products = [dict(p) for p in all_products]
 
+        pre_filter_count = len(products)
+        min_ram_gb = _extract_ram_gb(selected_ram)
         products = _filter_products(
             products=products,
             brands=selected_brands,
             categories=selected_categories,
             processors=selected_processors,
+            min_ram_gb=min_ram_gb,
             min_price=min_price,
             max_price=max_price,
         )
+        if pre_filter_count > 0 and len(products) == 0:
+            search_message = (
+                "No products matched both your search and the active sidebar filters. "
+                "Try clearing or relaxing one of the filters."
+            )
 
         if target_budget is not None:
             for item in products:
@@ -233,7 +279,17 @@ def register_page_routes(app: Flask) -> None:
             available_categories=meta["categories"],
             saved_prefs=saved_prefs,
             using_saved_prefs=using_saved_prefs,
+            selected_brands=selected_brands,
+            selected_categories=selected_categories,
+            selected_processors=selected_processors,
+            selected_ram=selected_ram,
+            selected_use_case=selected_use_case,
+            active_min_price=min_price,
+            active_max_price=max_price,
             active_target_budget=target_budget,
+            search_message=search_message,
+            filters_applied=filters_applied,
+            fallback_options=fallback_options,
         )
 
     @app.get("/product/<int:product_id>")
@@ -252,6 +308,7 @@ def register_page_routes(app: Flask) -> None:
             "product.html",
             product=template_product,
             related_products=related_products,
+            review_summary=get_review_summary(product_id=product_id),
         )
 
     @app.get("/cart")
@@ -335,7 +392,16 @@ def register_page_routes(app: Flask) -> None:
 
     @app.get("/reviews")
     def reviews():
-        return render_template("reviews.html")
+        raw_pid = request.args.get("product_id", "").strip()
+        selected_product_id = int(raw_pid) if raw_pid.isdigit() else None
+        summary = get_review_summary(product_id=selected_product_id)
+        reviewed_products = list_reviewed_products()
+        return render_template(
+            "reviews.html",
+            summary=summary,
+            reviewed_products=reviewed_products,
+            selected_product_id=selected_product_id,
+        )
 
     @app.get("/about")
     def about():

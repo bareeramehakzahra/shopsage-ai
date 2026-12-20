@@ -56,7 +56,7 @@
                             type="checkbox"
                             name="brand"
                             value="{{ brand }}"
-                            {% if brand in request.args.getlist('brand') %}checked{% endif %}
+                            {% if brand in (selected_brands or []) %}checked{% endif %}
                         >
                         {{ brand }}
                     </label>
@@ -73,7 +73,7 @@
                             type="checkbox"
                             name="category"
                             value="{{ category }}"
-                            {% if category in request.args.getlist('category') %}checked{% endif %}
+                            {% if category in (selected_categories or []) %}checked{% endif %}
                         >
                         {{ category }}
                     </label>
@@ -91,8 +91,8 @@
                         type="number"
                         min="0"
                         name="min_price"
-                        placeholder="e.g. 50000"
-                        value="{{ request.args.get('min_price', '') }}"
+                        placeholder="e.g. 400"
+                        value="{{ request.args.get('min_price', '') or (active_min_price|int if active_min_price is not none else '') }}"
                     >
 
                     <label for="max-price">Maximum price</label>
@@ -103,7 +103,7 @@
                         min="0"
                         name="max_price"
                         placeholder="e.g. 2000"
-                        value="{{ request.args.get('max_price', '') }}"
+                        value="{{ request.args.get('max_price', '') or (active_max_price|int if active_max_price is not none else '') }}"
                     >
 
                     <label for="target-budget">Target budget (EUR)</label>
@@ -114,8 +114,29 @@
                         min="0"
                         name="target_budget"
                         placeholder="e.g. 1200"
-                        value="{{ request.args.get('target_budget', '') or (active_target_budget|int if active_target_budget else '') }}"
+                        value="{{ request.args.get('target_budget', '') or (active_target_budget|int if active_target_budget is not none else '') }}"
                     >
+                </div>
+
+
+                <div class="filter-group">
+                    <h3>Memory &amp; Use Case</h3>
+
+                    <label for="ram-select">Minimum RAM</label>
+                    <select class="filter-input" id="ram-select" name="ram">
+                        <option value="">Any RAM</option>
+                        {% for ram_opt in ['4GB', '8GB', '16GB', '32GB'] %}
+                        <option value="{{ ram_opt }}" {% if selected_ram == ram_opt %}selected{% endif %}>{{ ram_opt }}+</option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="use-case-select">Primary use case</label>
+                    <select class="filter-input" id="use-case-select" name="use_case">
+                        <option value="">Any use case</option>
+                        {% for uc in ['Student', 'Business', 'Gaming', 'Workstation', 'Everyday'] %}
+                        <option value="{{ uc }}" {% if selected_use_case == uc %}selected{% endif %}>{{ uc }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
 
 
@@ -128,7 +149,7 @@
                             type="checkbox"
                             name="processor"
                             value="{{ cpu }}"
-                            {% if cpu in request.args.getlist('processor') %}checked{% endif %}
+                            {% if cpu in (selected_processors or []) %}checked{% endif %}
                         >
                         {{ cpu }}
                     </label>
@@ -172,21 +193,23 @@
 
                     <input type="hidden" name="q" value="{{ request.args.get('q', '') }}">
 
-                    {% for brand in request.args.getlist('brand') %}
+                    {% for brand in (selected_brands or []) %}
                     <input type="hidden" name="brand" value="{{ brand }}">
                     {% endfor %}
 
-                    {% for cpu in request.args.getlist('processor') %}
+                    {% for cpu in (selected_processors or []) %}
                     <input type="hidden" name="processor" value="{{ cpu }}">
                     {% endfor %}
 
-                    {% for category in request.args.getlist('category') %}
+                    {% for category in (selected_categories or []) %}
                     <input type="hidden" name="category" value="{{ category }}">
                     {% endfor %}
 
-                    <input type="hidden" name="min_price" value="{{ request.args.get('min_price', '') }}">
-                    <input type="hidden" name="max_price" value="{{ request.args.get('max_price', '') }}">
-                    <input type="hidden" name="target_budget" value="{{ request.args.get('target_budget', '') }}">
+                    <input type="hidden" name="ram" value="{{ selected_ram or '' }}">
+                    <input type="hidden" name="use_case" value="{{ selected_use_case or '' }}">
+                    <input type="hidden" name="min_price" value="{{ request.args.get('min_price', '') or (active_min_price|int if active_min_price is not none else '') }}">
+                    <input type="hidden" name="max_price" value="{{ request.args.get('max_price', '') or (active_max_price|int if active_max_price is not none else '') }}">
+                    <input type="hidden" name="target_budget" value="{{ request.args.get('target_budget', '') or (active_target_budget|int if active_target_budget is not none else '') }}">
 
                     <select aria-label="Sort products" name="sort" onchange="this.form.submit()">
                         <option value="featured" {% if request.args.get('sort', 'featured') == 'featured' %}selected{% endif %}>Featured</option>
@@ -199,6 +222,21 @@
 
             </div>
 
+            {% if using_saved_prefs or filters_applied %}
+            <div class="search-context-bar">
+                {% if using_saved_prefs %}
+                <span class="context-pill">
+                    Personalised using your saved session preferences
+                    <a href="{{ url_for('search', q=request.args.get('q', ''), ignore_prefs='1') }}">Ignore for this search</a>
+                </span>
+                {% endif %}
+                {% if filters_applied %}
+                <span class="context-pill">
+                    Detected from query: {{ filters_applied|join(' · ') }}
+                </span>
+                {% endif %}
+            </div>
+            {% endif %}
 
             <div class="product-grid">
 
@@ -282,10 +320,49 @@
 
                 <div class="empty-results">
                     <span>✦</span>
-                    <h3>Your next favourite device is waiting.</h3>
-                    <p>No matching products found. Try another search or adjust your filters.</p>
-                    <a href="{{ url_for('search') }}">View all products ↗</a>
+                    <h3>No exact match found.</h3>
+                    <p>{{ search_message or 'No matching products found. Try another search or adjust your filters.' }}</p>
+                    <a href="{{ url_for('search', ignore_prefs='1') }}">View all products ↗</a>
                 </div>
+
+                {% if fallback_options %}
+                <div class="fallback-block">
+                    <div class="fallback-heading">
+                        <span class="eyebrow">ALTERNATIVE OPTIONS</span>
+                        <h3>Closest available laptops by price</h3>
+                        <p>No exact match was found for your query, so here are the nearest catalogue options.</p>
+                    </div>
+                    <div class="fallback-grid">
+                        {% for fb in fallback_options %}
+                        <article class="product-card">
+                            <div class="product-image">
+                                <a href="{{ url_for('product_detail', product_id=fb.id) }}" style="display:block;width:100%;height:100%;">
+                                    <img
+                                        src="{{ fb.image_url or fb.fallback_image }}"
+                                        alt="{{ fb.name }}"
+                                        loading="lazy"
+                                        onerror="this.onerror=null;this.src='{{ fb.fallback_image }}';"
+                                    >
+                                </a>
+                                <span class="product-tag">{{ fb.brand }}</span>
+                            </div>
+                            <div class="product-info">
+                                <span class="product-category">{{ fb.category }}</span>
+                                <h3>
+                                    <a href="{{ url_for('product_detail', product_id=fb.id) }}">{{ fb.name }}</a>
+                                </h3>
+                                <p>{{ fb.processor or 'Processor N/A' }} · {{ fb.ram or 'RAM N/A' }} RAM</p>
+                                <p style="font-size:11px;color:#765b48;margin-top:4px;">{{ fb.reason }}</p>
+                                <div class="product-bottom">
+                                    <strong>{{ fb.currency }} {{ "{:,.0f}".format(fb.price) }}</strong>
+                                    <a class="compare-button" href="{{ url_for('product_detail', product_id=fb.id) }}">View ↗</a>
+                                </div>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
 
                 {% endfor %}
 
@@ -345,6 +422,8 @@ if (savePrefsBtn) {
         const payload = {
             brand: brandEl ? brandEl.value : '',
             category: categoryEl ? categoryEl.value : '',
+            ram: document.getElementById('ram-select')?.value || '',
+            use_case: document.getElementById('use-case-select')?.value || '',
             min_price: document.getElementById('min-price')?.value || '',
             max_price: document.getElementById('max-price')?.value || '',
             target_budget: document.getElementById('target-budget')?.value || ''

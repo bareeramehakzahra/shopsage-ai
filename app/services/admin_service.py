@@ -3,6 +3,7 @@ import io
 import json
 from typing import Any
 from werkzeug.security import check_password_hash
+from app.services.recommendation_service import invalidate_recommender_cache
 from database.db import get_connection
 
 CATEGORY_IMAGES = {
@@ -174,6 +175,7 @@ def create_product_admin(data: dict[str, Any], admin_id: int | None) -> dict[str
         )
         row = conn.execute("SELECT * FROM products WHERE id = ?", (product_id,)).fetchone()
         conn.commit()
+    invalidate_recommender_cache()
     result = dict(row)
     result["attributes"] = data["attributes"]
     return result
@@ -205,15 +207,31 @@ def update_product_admin(product_id: int, data: dict[str, Any], admin_id: int | 
             ),
         )
         if data["attributes"]:
-            conn.execute("DELETE FROM product_attributes WHERE product_id = ?", (product_id,))
             for attr_name, attr_val in data["attributes"].items():
-                conn.execute(
+                existing_attr = conn.execute(
                     """
-                    INSERT INTO product_attributes (product_id, attribute_name, attribute_value)
-                    VALUES (?, ?, ?)
+                    SELECT id FROM product_attributes
+                    WHERE product_id = ? AND attribute_name = ?
                     """,
-                    (product_id, attr_name, attr_val),
-                )
+                    (product_id, attr_name),
+                ).fetchone()
+                if existing_attr is None:
+                    conn.execute(
+                        """
+                        INSERT INTO product_attributes (product_id, attribute_name, attribute_value)
+                        VALUES (?, ?, ?)
+                        """,
+                        (product_id, attr_name, attr_val),
+                    )
+                else:
+                    conn.execute(
+                        """
+                        UPDATE product_attributes
+                        SET attribute_value = ?
+                        WHERE id = ?
+                        """,
+                        (attr_val, existing_attr["id"]),
+                    )
         conn.execute(
             "INSERT INTO admin_logs (admin_id, action) VALUES (?, ?)",
             (admin_id, f"Updated product #{product_id}: {data['title']}"),
@@ -224,6 +242,7 @@ def update_product_admin(product_id: int, data: dict[str, Any], admin_id: int | 
             (product_id,),
         ).fetchall()
         conn.commit()
+    invalidate_recommender_cache()
     result = dict(row)
     result["attributes"] = {r["attribute_name"]: r["attribute_value"] for r in attr_rows}
     return result
@@ -244,6 +263,7 @@ def set_product_active(product_id: int, is_active: int, admin_id: int | None) ->
             (admin_id, f"{verb} product #{product_id}: {existing['title']}"),
         )
         conn.commit()
+    invalidate_recommender_cache()
     return True
 
 
@@ -348,6 +368,7 @@ def import_csv_text(filename: str, csv_text: str, admin_id: int | None) -> dict[
             (admin_id, f"Imported CSV '{filename}': {imported_count} imported, {rejected_count} rejected"),
         )
         conn.commit()
+    invalidate_recommender_cache()
 
     return {
         "filename": filename,

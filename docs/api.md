@@ -42,6 +42,10 @@ Compare 2 to 5 active products side by side. Missing attributes are returned as 
 Returns distinct active `categories` and `brands`.
 - **Response `200`:** `{"categories": [...], "brands": [...]}`
 
+### `GET /api/reviews/summary` & `GET /api/products/<id>/reviews`
+Returns live review sentiment counts, percentages, aspect/theme summaries, representative review excerpts, and low-evidence uncertainty warnings from SQLite (`?product_id=` optional on `/api/reviews/summary`).
+- **Responses:** `200` `{review_count, has_sufficient_data, avg_rating, uncertainty_message, sentiment_counts, sentiment_percentages, aspects, excerpts}` | `400` | `404`
+
 ---
 
 ## 3. AI Recommendations

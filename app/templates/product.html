@@ -83,7 +83,7 @@
           + Add to comparison
         </button>
 
-        <a class="detail-secondary" href="{{ url_for('reviews') }}">
+        <a class="detail-secondary" href="{{ url_for('reviews', product_id=product.id) }}">
           Explore review insights ↗
         </a>
       </div>
@@ -142,6 +142,34 @@
         <div>
           <span>Weight</span>
           <strong>{{ product.weight or 'Not available' }}</strong>
+        </div>
+      </div>
+
+      <div class="ai-note">
+        <span class="ai-note-mark">R</span>
+        <div>
+          <strong>Customer review insights (separate from listed specs)</strong>
+          {% if review_summary and review_summary.review_count > 0 %}
+          <p>
+            Based on <strong>{{ review_summary.review_count }}</strong>
+            {{ 'labelled synthetic ' if review_summary.has_synthetic_data else '' }}review(s)
+            {% if review_summary.avg_rating is not none %} · Avg {{ review_summary.avg_rating }}/5{% endif %}
+            · {{ review_summary.sentiment_percentages.positive }}% positive,
+            {{ review_summary.sentiment_percentages.neutral }}% neutral,
+            {{ review_summary.sentiment_percentages.negative }}% negative.
+            {% if review_summary.has_synthetic_data %}
+            <br><em>Labelled synthetic demo reviews (not genuine customer feedback).</em>
+            {% endif %}
+            {% if review_summary.uncertainty_message %}
+            <br><em>{{ review_summary.uncertainty_message }}</em>
+            {% endif %}
+          </p>
+          {% else %}
+          <p>
+            0 customer reviews available for this laptop yet. ShopSage AI does not generate review summaries
+            without verified review evidence.
+          </p>
+          {% endif %}
         </div>
       </div>
 

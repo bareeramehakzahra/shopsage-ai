@@ -6,7 +6,7 @@
     <div>
         <span class="admin-eyebrow">DATA MANAGEMENT</span>
         <h1>Product catalogue</h1>
-        <p>Add new listings, inspect specifications, and activate or deactivate products.</p>
+        <p>Add new listings, edit specifications, and activate or deactivate products.</p>
     </div>
     <span class="admin-date">{{ products|length }} TOTAL RECORDS</span>
 </section>
@@ -22,6 +22,8 @@
         <input type="number" step="0.01" min="0" name="price" placeholder="Price (EUR) *" required style="padding:10px;border:1px solid #d9cbb8;border-radius:8px;">
         <input type="text" name="cpu" placeholder="CPU (optional)" style="padding:10px;border:1px solid #d9cbb8;border-radius:8px;">
         <input type="text" name="ram" placeholder="RAM (optional)" style="padding:10px;border:1px solid #d9cbb8;border-radius:8px;">
+        <input type="text" name="storage" placeholder="Storage (optional)" style="padding:10px;border:1px solid #d9cbb8;border-radius:8px;">
+        <input type="text" name="os" placeholder="OS (optional)" style="padding:10px;border:1px solid #d9cbb8;border-radius:8px;">
         <button type="submit" style="padding:10px 16px;background:#541c2b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">+ Add product</button>
     </form>
     <p id="add-product-msg" style="margin-top:10px;font-size:13px;color:#438568;"></p>
@@ -31,6 +33,16 @@
     <div class="panel-heading">
         <div><span class="admin-eyebrow">CATALOGUE RECORDS</span><h2>All products</h2></div>
     </div>
+
+    <div class="catalogue-toolbar" style="margin-top:14px;">
+        <input type="search" id="catalogue-filter-input" class="catalogue-search" placeholder="Search by title, brand, or category...">
+        <select id="catalogue-status-filter" aria-label="Filter by status">
+            <option value="all">All statuses</option>
+            <option value="1">Active only</option>
+            <option value="0">Inactive only</option>
+        </select>
+    </div>
+
     <div style="overflow-x:auto;margin-top:14px;">
         <table style="width:100%;border-collapse:collapse;font-size:13px;">
             <thead>
@@ -41,12 +53,15 @@
                     <th style="padding:10px;">Category</th>
                     <th style="padding:10px;">Price</th>
                     <th style="padding:10px;">Status</th>
-                    <th style="padding:10px;">Action</th>
+                    <th style="padding:10px;">Actions</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="catalogue-table-body">
                 {% for p in products %}
-                <tr style="border-bottom:1px solid #f2ece3;">
+                <tr class="catalogue-row"
+                    data-search="{{ (p.title ~ ' ' ~ (p.brand or '') ~ ' ' ~ p.category)|lower }}"
+                    data-active="{{ p.is_active }}"
+                    style="border-bottom:1px solid #f2ece3;">
                     <td style="padding:10px;">#{{ p.id }}</td>
                     <td style="padding:10px;"><strong>{{ p.title }}</strong></td>
                     <td style="padding:10px;">{{ p.brand or '—' }}</td>
@@ -55,8 +70,18 @@
                     <td style="padding:10px;">
                         <span class="status-pill">{{ 'Active' if p.is_active else 'Inactive' }}</span>
                     </td>
-                    <td style="padding:10px;">
-                        <button type="button" class="toggle-active-btn" data-id="{{ p.id }}" data-active="{{ p.is_active }}" style="padding:6px 10px;border:1px solid #8b3442;border-radius:6px;background:transparent;color:#541c2b;cursor:pointer;">
+                    <td style="padding:10px;white-space:nowrap;">
+                        <button type="button"
+                                class="edit-product-btn"
+                                data-id="{{ p.id }}"
+                                style="padding:6px 10px;border:1px solid #b3945e;border-radius:6px;background:#fffaf2;color:#541c2b;cursor:pointer;margin-right:6px;">
+                            Edit
+                        </button>
+                        <button type="button"
+                                class="toggle-active-btn"
+                                data-id="{{ p.id }}"
+                                data-active="{{ p.is_active }}"
+                                style="padding:6px 10px;border:1px solid #8b3442;border-radius:6px;background:transparent;color:#541c2b;cursor:pointer;">
                             {{ 'Deactivate' if p.is_active else 'Activate' }}
                         </button>
                     </td>
@@ -66,10 +91,160 @@
         </table>
     </div>
 </section>
+
+<div id="edit-product-modal" hidden style="position:fixed;inset:0;z-index:60;background:rgba(24,15,17,.58);display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div style="width:100%;max-width:640px;max-height:90vh;overflow-y:auto;background:#fffdf9;border:1px solid #e6dccf;border-radius:10px;padding:26px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div>
+                <span class="admin-eyebrow">UPDATE LISTING</span>
+                <h2 style="margin:4px 0 0;">Edit product <span id="edit-modal-id"></span></h2>
+            </div>
+            <button type="button" id="close-edit-modal" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:#541c2b;">✕</button>
+        </div>
+
+        <form id="edit-product-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+            <input type="hidden" name="id" id="edit-id">
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:700;">
+                Title *
+                <input type="text" name="title" id="edit-title" required style="padding:9px;border:1px solid #d9cbb8;border-radius:6px;">
+            </label>
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:700;">
+                Brand
+                <input type="text" name="brand" id="edit-brand" style="padding:9px;border:1px solid #d9cbb8;border-radius:6px;">
+            </label>
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:700;">
+                Category *
+                <input type="text" name="category" id="edit-category" required style="padding:9px;border:1px solid #d9cbb8;border-radius:6px;">
+            </label>
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:700;">
+                Price (EUR) *
+                <input type="number" step="0.01" min="0" name="price" id="edit-price" required style="padding:9px;border:1px solid #d9cbb8;border-radius:6px;">
+            </label>
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:700;">
+                CPU
+                <input type="text" name="cpu" id="edit-cpu" style="padding:9px;border:1px solid #d9cbb8;border-radius:6px;">
+            </label>
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:700;">
+                RAM
+                <input type="text" name="ram" id="edit-ram" style="padding:9px;border:1px solid #d9cbb8;border-radius:6px;">
+            </label>
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:700;">
+                Storage
+                <input type="text" name="storage" id="edit-storage" style="padding:9px;border:1px solid #d9cbb8;border-radius:6px;">
+            </label>
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:700;">
+                GPU
+                <input type="text" name="gpu" id="edit-gpu" style="padding:9px;border:1px solid #d9cbb8;border-radius:6px;">
+            </label>
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:700;">
+                Operating System
+                <input type="text" name="os" id="edit-os" style="padding:9px;border:1px solid #d9cbb8;border-radius:6px;">
+            </label>
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:700;">
+                Weight
+                <input type="text" name="weight" id="edit-weight" style="padding:9px;border:1px solid #d9cbb8;border-radius:6px;">
+            </label>
+            <label style="grid-column:1/-1;display:grid;gap:5px;font-size:12px;font-weight:700;">
+                Description
+                <textarea name="description" id="edit-description" rows="3" style="padding:9px;border:1px solid #d9cbb8;border-radius:6px;font:inherit;"></textarea>
+            </label>
+            <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+                <button type="button" id="cancel-edit-modal" style="padding:10px 16px;border:1px solid #d9cbb8;background:#faf8f4;color:#541c2b;border-radius:8px;cursor:pointer;">Cancel</button>
+                <button type="submit" style="padding:10px 18px;background:#541c2b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">Save changes</button>
+            </div>
+        </form>
+        <p id="edit-product-msg" style="margin-top:10px;font-size:13px;color:#438568;"></p>
+    </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
+<script id="catalogue-products-data" type="application/json">{{ products|tojson }}</script>
 <script>
+const catalogueProducts = JSON.parse(document.getElementById('catalogue-products-data').textContent || '[]');
+const productMap = new Map(catalogueProducts.map(p => [Number(p.id), p]));
+
+const editModal = document.getElementById('edit-product-modal');
+editModal.style.display = 'none';
+
+function openEditModal(product) {
+    const attrs = product.attributes || {};
+    document.getElementById('edit-modal-id').textContent = `#${product.id}`;
+    document.getElementById('edit-id').value = product.id;
+    document.getElementById('edit-title').value = product.title || '';
+    document.getElementById('edit-brand').value = product.brand || '';
+    document.getElementById('edit-category').value = product.category || '';
+    document.getElementById('edit-price').value = product.price ?? '';
+    document.getElementById('edit-cpu').value = attrs['CPU'] || '';
+    document.getElementById('edit-ram').value = attrs['RAM'] || '';
+    document.getElementById('edit-storage').value = attrs['Storage'] || '';
+    document.getElementById('edit-gpu').value = attrs['GPU'] || '';
+    document.getElementById('edit-os').value = attrs['OS'] || '';
+    document.getElementById('edit-weight').value = attrs['Weight'] || '';
+    document.getElementById('edit-description').value = product.description || '';
+    document.getElementById('edit-product-msg').textContent = '';
+    editModal.hidden = false;
+    editModal.style.display = 'flex';
+}
+
+function closeEditModal() {
+    editModal.hidden = true;
+    editModal.style.display = 'none';
+}
+
+document.getElementById('close-edit-modal').addEventListener('click', closeEditModal);
+document.getElementById('cancel-edit-modal').addEventListener('click', closeEditModal);
+editModal.addEventListener('click', (e) => {
+    if (e.target === editModal) closeEditModal();
+});
+
+document.querySelectorAll('.edit-product-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const product = productMap.get(Number(btn.dataset.id));
+        if (product) openEditModal(product);
+    });
+});
+
+document.getElementById('edit-product-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const id = Number(form.id.value);
+    const existing = productMap.get(id) || {};
+    const payload = {
+        title: form.title.value,
+        brand: form.brand.value,
+        category: form.category.value,
+        price: Number(form.price.value),
+        currency: existing.currency || 'EUR',
+        image: existing.image || '',
+        source: existing.source || 'admin_manual',
+        description: form.description.value,
+        attributes: {
+            CPU: form.cpu.value,
+            RAM: form.ram.value,
+            Storage: form.storage.value,
+            GPU: form.gpu.value,
+            OS: form.os.value,
+            Weight: form.weight.value
+        }
+    };
+    const res = await fetch(`/api/admin/products/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    const msg = document.getElementById('edit-product-msg');
+    if (res.ok) {
+        msg.style.color = '#438568';
+        msg.textContent = 'Product updated successfully. Reloading...';
+        setTimeout(() => window.location.reload(), 450);
+    } else {
+        const err = await res.json().catch(() => ({}));
+        msg.style.color = '#a44e50';
+        msg.textContent = err.error || 'Could not update product.';
+    }
+});
+
 document.getElementById('add-product-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -78,7 +253,12 @@ document.getElementById('add-product-form').addEventListener('submit', async (e)
         brand: form.brand.value,
         category: form.category.value,
         price: Number(form.price.value),
-        attributes: { CPU: form.cpu.value, RAM: form.ram.value }
+        attributes: {
+            CPU: form.cpu.value,
+            RAM: form.ram.value,
+            Storage: form.storage.value,
+            OS: form.os.value
+        }
     };
     const res = await fetch('/api/admin/products', {
         method: 'POST',
@@ -87,6 +267,7 @@ document.getElementById('add-product-form').addEventListener('submit', async (e)
     });
     const msg = document.getElementById('add-product-msg');
     if (res.ok) {
+        msg.style.color = '#438568';
         msg.textContent = 'Product added successfully. Reloading...';
         setTimeout(() => window.location.reload(), 500);
     } else {
@@ -106,5 +287,18 @@ document.querySelectorAll('.toggle-active-btn').forEach(btn => {
         if (res.ok) window.location.reload();
     });
 });
+
+function applyCatalogueFilter() {
+    const query = (document.getElementById('catalogue-filter-input').value || '').trim().toLowerCase();
+    const status = document.getElementById('catalogue-status-filter').value;
+    document.querySelectorAll('.catalogue-row').forEach(row => {
+        const matchesText = !query || row.dataset.search.includes(query);
+        const matchesStatus = status === 'all' || row.dataset.active === status;
+        row.style.display = (matchesText && matchesStatus) ? '' : 'none';
+    });
+}
+
+document.getElementById('catalogue-filter-input').addEventListener('input', applyCatalogueFilter);
+document.getElementById('catalogue-status-filter').addEventListener('change', applyCatalogueFilter);
 </script>
 {% endblock %}

@@ -57,18 +57,35 @@ def extract_ram_gb(norm_query: str):
 
 
 class ShopSageRecommender:
-    def __init__(self, csv_path: str):
-        self.df = pd.read_csv(csv_path).fillna("")
+    def __init__(self, csv_path: str | None = None, df: pd.DataFrame | None = None):
+        if df is not None:
+            self.df = df.copy().fillna("")
+        elif csv_path is not None:
+            self.df = pd.read_csv(csv_path).fillna("")
+        else:
+            raise ValueError("Either csv_path or df must be provided")
+
+        if not self.df.empty and "price" in self.df.columns:
+            self.df["price"] = pd.to_numeric(self.df["price"], errors="coerce").fillna(0.0)
+
         self._build_vocab()
         self._build_search_text()
         self._build_tfidf()
 
     def _build_vocab(self):
+        if self.df.empty:
+            self.known_brands = []
+            self.known_categories = []
+            self.known_os = []
+            return
         self.known_brands = sorted(set(self.df["brand"].astype(str).str.lower()))
         self.known_categories = sorted(set(self.df["category"].astype(str).str.lower()))
         self.known_os = sorted(set(self.df["os"].astype(str).str.lower()))
 
     def _build_search_text(self):
+        if self.df.empty:
+            self.df["search_text"] = pd.Series(dtype=str)
+            return
         cols = [
             "title", "brand", "category", "cpu", "gpu", "ram",
             "storage", "os", "screen_resolution", "description",
@@ -81,6 +98,10 @@ class ShopSageRecommender:
         self.df["search_text"] = self.df.apply(row_to_text, axis=1)
 
     def _build_tfidf(self):
+        if self.df.empty:
+            self.vectorizer = None
+            self.tfidf_matrix = None
+            return
         self.vectorizer = TfidfVectorizer(stop_words="english")
         self.tfidf_matrix = self.vectorizer.fit_transform(self.df["search_text"])
 
@@ -113,6 +134,8 @@ class ShopSageRecommender:
     def _apply_hard_filters(self, df, filters):
         notes = []
         out = df.copy()
+        if out.empty:
+            return out, notes
 
         if filters["budget"] is not None:
             out = out[out["price"] <= filters["budget"]]
@@ -172,7 +195,7 @@ class ShopSageRecommender:
         filters = self._detect_filters(norm_q)
         candidates, filter_notes = self._apply_hard_filters(self.df, filters)
 
-        if candidates.empty:
+        if candidates.empty or self.vectorizer is None or self.tfidf_matrix is None:
             return self._build_response([], filters, filter_notes, raw_query, method="TF-IDF + cosine similarity")
 
         q_vec = self.vectorizer.transform([norm_q])
@@ -240,10 +263,11 @@ class ShopSageRecommender:
                 + (f" (filters: {', '.join(filter_notes)})." if filter_notes else ".")
                 + " Try relaxing the budget or attribute, or rephrase your query."
             )
-            fallback = self.df.sort_values("price").head(3)
+            fallback = self.df.sort_values("price").head(3) if not self.df.empty else self.df
             response["fallback_options"] = [
                 {
                     "product_id": r["product_id"],
+                    "db_id": int(r["db_id"]) if str(r.get("db_id", "")).isdigit() else None,
                     "title": r["title"],
                     "price": r["price"],
                     "currency": r["currency"],
@@ -254,7 +278,7 @@ class ShopSageRecommender:
             return response
 
         for _, row in results.iterrows():
-            response["results"].append({
+            entry = {
                 "product_id": row["product_id"],
                 "title": row["title"],
                 "brand": row["brand"],
@@ -267,7 +291,10 @@ class ShopSageRecommender:
                 "gpu": row["gpu"],
                 "score": round(float(row.get("score", 0)), 4),
                 "explanation": self._explain(row, norm_q, filter_notes),
-            })
+            }
+            if str(row.get("db_id", "")).isdigit():
+                entry["db_id"] = int(row["db_id"])
+            response["results"].append(entry)
 
         response["message"] = f"Found {len(response['results'])} matching laptop(s)."
         return response

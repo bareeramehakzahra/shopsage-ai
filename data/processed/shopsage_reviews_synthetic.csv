@@ -1,0 +1,111 @@
+product_id,review_text,rating,source
+LAP-001,Very happy with this Acer 2 in 1 convertible: vibrant full HD display and comfortable trackpad for long work sessions.,5.0,synthetic_demo
+LAP-001,Works reliably right out of the box: smooth performance during heavy multitasking and fast boot times.,5.0,synthetic_demo
+LAP-001,Solid pick for the price — smooth performance during heavy multitasking and fast boot times.,4.0,synthetic_demo
+LAP-002,Great everyday value on this Asus machine: vibrant full HD display and comfortable trackpad for long work sessions.,5.0,synthetic_demo
+LAP-002,Works reliably right out of the box: sturdy keyboard build quality and lightweight feel in a backpack.,4.0,synthetic_demo
+LAP-002,"Solid pick for the price — snappy processor speed with cool, quiet fan behaviour.",4.5,synthetic_demo
+LAP-003,"Fair for basic tasks, however the screen display looks acceptable indoors, though brightness is modest.",3.0,synthetic_demo
+LAP-003,Great everyday value on this Asus machine: dependable battery backup that easily lasts through lectures and travel.,4.0,synthetic_demo
+LAP-003,Very happy with this Asus 2 in 1 convertible: sturdy keyboard build quality and lightweight feel in a backpack.,4.0,synthetic_demo
+LAP-004,"Expected much better reliability, but slow laggy performance and frequent freeze issues when opening multiple tabs.",1.5,synthetic_demo
+LAP-004,"Decent Dell 2 in 1 convertible overall, though multitasking works smoothly enough, though the fan gets noticeable under load.",3.0,synthetic_demo
+LAP-004,Returned after a few days because sluggish CPU speed and poor battery power management.,1.5,synthetic_demo
+LAP-004,"Meets basic expectations, yet the screen display looks acceptable indoors, though brightness is modest.",3.0,synthetic_demo
+LAP-005,Very happy with this HP 2 in 1 convertible: crisp screen display with bright IPS colours and clear text.,4.0,synthetic_demo
+LAP-005,Solid pick for the price — dependable battery backup that easily lasts through lectures and travel.,4.5,synthetic_demo
+LAP-005,Really impressed after two weeks with this 2 in 1 convertible: crisp screen display with bright IPS colours and clear text.,4.5,synthetic_demo
+LAP-006,Works reliably right out of the box: vibrant full HD display and comfortable trackpad for long work sessions.,4.0,synthetic_demo
+LAP-006,Works reliably right out of the box: vibrant full HD display and comfortable trackpad for long work sessions.,4.0,synthetic_demo
+LAP-006,"Cannot recommend at this price — flimsy plastic build quality, loud fan noise, and uncomfortable heat.",1.5,synthetic_demo
+LAP-006,"Fair for basic tasks, however multitasking works smoothly enough, though the fan gets noticeable under load.",3.0,synthetic_demo
+LAP-007,"Mixed experience so far: performance is fine for documents, while battery backup is only average.",3.0,synthetic_demo
+LAP-007,"Returned after a few days because flimsy plastic build quality, loud fan noise, and uncomfortable heat.",1.5,synthetic_demo
+LAP-007,"Decent HP 2 in 1 convertible overall, though the screen display looks acceptable indoors, though brightness is modest.",3.0,synthetic_demo
+LAP-008,Great everyday value on this Lenovo machine: dependable battery backup that easily lasts through lectures and travel.,4.0,synthetic_demo
+LAP-008,Great everyday value on this Lenovo machine: vibrant full HD display and comfortable trackpad for long work sessions.,5.0,synthetic_demo
+LAP-008,"Expected much better reliability, but dim washed-out screen display with noticeable glare and dull colours.",2.0,synthetic_demo
+LAP-008,"Meets basic expectations, yet keyboard comfort is good, while charger speed and battery life are ordinary.",3.0,synthetic_demo
+LAP-009,Very happy with this Lenovo 2 in 1 convertible: smooth performance during heavy multitasking and fast boot times.,4.0,synthetic_demo
+LAP-009,"Cannot recommend at this price — flimsy plastic build quality, loud fan noise, and uncomfortable heat.",2.0,synthetic_demo
+LAP-009,Very happy with this Lenovo 2 in 1 convertible: sturdy keyboard build quality and lightweight feel in a backpack.,4.5,synthetic_demo
+LAP-009,Works reliably right out of the box: sturdy keyboard build quality and lightweight feel in a backpack.,5.0,synthetic_demo
+LAP-010,"Expected much better reliability, but dim washed-out screen display with noticeable glare and dull colours.",2.0,synthetic_demo
+LAP-010,Returned after a few days because slow laggy performance and frequent freeze issues when opening multiple tabs.,1.5,synthetic_demo
+LAP-010,Solid pick for the price — crisp screen display with bright IPS colours and clear text.,4.5,synthetic_demo
+LAP-010,"Decent Lenovo 2 in 1 convertible overall, though build quality feels okay for plastic, and processor speed is adequate.",3.0,synthetic_demo
+LAP-011,"Works reliably right out of the box: snappy processor speed with cool, quiet fan behaviour.",4.0,synthetic_demo
+LAP-011,Great everyday value on this Acer machine: dependable battery backup that easily lasts through lectures and travel.,4.0,synthetic_demo
+LAP-011,"Meets basic expectations, yet multitasking works smoothly enough, though the fan gets noticeable under load.",3.0,synthetic_demo
+LAP-012,"Fair for basic tasks, however build quality feels okay for plastic, and processor speed is adequate.",3.0,synthetic_demo
+LAP-012,Great everyday value on this Asus machine: smooth performance during heavy multitasking and fast boot times.,4.0,synthetic_demo
+LAP-012,Works reliably right out of the box: smooth performance during heavy multitasking and fast boot times.,4.0,synthetic_demo
+LAP-013,Frustrating experience: sluggish CPU speed and poor battery power management.,1.0,synthetic_demo
+LAP-013,Returned after a few days because sluggish CPU speed and poor battery power management.,2.0,synthetic_demo
+LAP-013,Solid pick for the price — crisp screen display with bright IPS colours and clear text.,5.0,synthetic_demo
+LAP-013,Great everyday value on this Asus machine: vibrant full HD display and comfortable trackpad for long work sessions.,4.5,synthetic_demo
+LAP-014,Disappointed with this Asus gaming: weak battery drain that forces you to carry the charger everywhere.,1.0,synthetic_demo
+LAP-014,"Decent Asus gaming overall, though build quality feels okay for plastic, and processor speed is adequate.",3.0,synthetic_demo
+LAP-014,"Very happy with this Asus gaming: snappy processor speed with cool, quiet fan behaviour.",5.0,synthetic_demo
+LAP-014,"Great everyday value on this Asus machine: snappy processor speed with cool, quiet fan behaviour.",4.0,synthetic_demo
+LAP-015,Very happy with this Asus gaming: dependable battery backup that easily lasts through lectures and travel.,4.0,synthetic_demo
+LAP-015,"Meets basic expectations, yet the screen display looks acceptable indoors, though brightness is modest.",3.0,synthetic_demo
+LAP-015,Really impressed after two weeks with this gaming: vibrant full HD display and comfortable trackpad for long work sessions.,4.5,synthetic_demo
+LAP-016,Works reliably right out of the box: sturdy keyboard build quality and lightweight feel in a backpack.,4.0,synthetic_demo
+LAP-016,"Reasonable mid-range laptop — keyboard comfort is good, while charger speed and battery life are ordinary.",3.0,synthetic_demo
+LAP-016,Cannot recommend at this price — slow laggy performance and frequent freeze issues when opening multiple tabs.,1.0,synthetic_demo
+LAP-017,Very happy with this Dell gaming: smooth performance during heavy multitasking and fast boot times.,4.5,synthetic_demo
+LAP-017,Really impressed after two weeks with this gaming: smooth performance during heavy multitasking and fast boot times.,4.0,synthetic_demo
+LAP-017,Cannot recommend at this price — weak battery drain that forces you to carry the charger everywhere.,2.0,synthetic_demo
+LAP-017,Solid pick for the price — crisp screen display with bright IPS colours and clear text.,4.5,synthetic_demo
+LAP-018,"Solid pick for the price — snappy processor speed with cool, quiet fan behaviour.",4.0,synthetic_demo
+LAP-018,Very happy with this Dell gaming: vibrant full HD display and comfortable trackpad for long work sessions.,5.0,synthetic_demo
+LAP-018,Disappointed with this Dell gaming: slow laggy performance and frequent freeze issues when opening multiple tabs.,1.0,synthetic_demo
+LAP-019,Very happy with this Dell gaming: crisp screen display with bright IPS colours and clear text.,4.5,synthetic_demo
+LAP-019,Very happy with this Dell gaming: sturdy keyboard build quality and lightweight feel in a backpack.,4.5,synthetic_demo
+LAP-019,Frustrating experience: dim washed-out screen display with noticeable glare and dull colours.,1.5,synthetic_demo
+LAP-020,Works reliably right out of the box: smooth performance during heavy multitasking and fast boot times.,5.0,synthetic_demo
+LAP-020,Really impressed after two weeks with this gaming: smooth performance during heavy multitasking and fast boot times.,4.0,synthetic_demo
+LAP-020,"Expected much better reliability, but flimsy plastic build quality, loud fan noise, and uncomfortable heat.",2.0,synthetic_demo
+LAP-020,"Meets basic expectations, yet the screen display looks acceptable indoors, though brightness is modest.",3.0,synthetic_demo
+LAP-021,"Expected much better reliability, but slow laggy performance and frequent freeze issues when opening multiple tabs.",2.0,synthetic_demo
+LAP-021,Great everyday value on this Lenovo machine: sturdy keyboard build quality and lightweight feel in a backpack.,4.0,synthetic_demo
+LAP-021,Works reliably right out of the box: crisp screen display with bright IPS colours and clear text.,5.0,synthetic_demo
+LAP-022,"Meets basic expectations, yet build quality feels okay for plastic, and processor speed is adequate.",3.0,synthetic_demo
+LAP-022,Really impressed after two weeks with this gaming: crisp screen display with bright IPS colours and clear text.,5.0,synthetic_demo
+LAP-022,"Fair for basic tasks, however the screen display looks acceptable indoors, though brightness is modest.",3.0,synthetic_demo
+LAP-023,Very happy with this Lenovo gaming: smooth performance during heavy multitasking and fast boot times.,4.5,synthetic_demo
+LAP-023,"Meets basic expectations, yet multitasking works smoothly enough, though the fan gets noticeable under load.",3.0,synthetic_demo
+LAP-023,Very happy with this Lenovo gaming: smooth performance during heavy multitasking and fast boot times.,5.0,synthetic_demo
+LAP-023,"Great everyday value on this Lenovo machine: snappy processor speed with cool, quiet fan behaviour.",4.5,synthetic_demo
+LAP-024,Returned after a few days because dim washed-out screen display with noticeable glare and dull colours.,1.0,synthetic_demo
+LAP-024,Frustrating experience: sluggish CPU speed and poor battery power management.,2.0,synthetic_demo
+LAP-024,Returned after a few days because sluggish CPU speed and poor battery power management.,2.0,synthetic_demo
+LAP-025,"Decent MSI gaming overall, though the screen display looks acceptable indoors, though brightness is modest.",3.0,synthetic_demo
+LAP-025,"Fair for basic tasks, however performance is fine for documents, while battery backup is only average.",3.0,synthetic_demo
+LAP-025,Disappointed with this MSI gaming: sluggish CPU speed and poor battery power management.,1.0,synthetic_demo
+LAP-026,"Really impressed after two weeks with this gaming: snappy processor speed with cool, quiet fan behaviour.",4.5,synthetic_demo
+LAP-026,Really impressed after two weeks with this gaming: smooth performance during heavy multitasking and fast boot times.,4.0,synthetic_demo
+LAP-026,Solid pick for the price — dependable battery backup that easily lasts through lectures and travel.,4.0,synthetic_demo
+LAP-026,"Decent MSI gaming overall, though build quality feels okay for plastic, and processor speed is adequate.",3.0,synthetic_demo
+LAP-027,"Meets basic expectations, yet keyboard comfort is good, while charger speed and battery life are ordinary.",3.0,synthetic_demo
+LAP-027,Works reliably right out of the box: smooth performance during heavy multitasking and fast boot times.,4.0,synthetic_demo
+LAP-027,"Decent HP netbook overall, though the screen display looks acceptable indoors, though brightness is modest.",3.0,synthetic_demo
+LAP-028,Cannot recommend at this price — slow laggy performance and frequent freeze issues when opening multiple tabs.,1.5,synthetic_demo
+LAP-028,"Fair for basic tasks, however performance is fine for documents, while battery backup is only average.",3.0,synthetic_demo
+LAP-028,Really impressed after two weeks with this netbook: crisp screen display with bright IPS colours and clear text.,5.0,synthetic_demo
+LAP-029,"Reasonable mid-range laptop — multitasking works smoothly enough, though the fan gets noticeable under load.",3.0,synthetic_demo
+LAP-029,Great everyday value on this Acer machine: crisp screen display with bright IPS colours and clear text.,4.0,synthetic_demo
+LAP-029,"Mixed experience so far: keyboard comfort is good, while charger speed and battery life are ordinary.",3.0,synthetic_demo
+LAP-030,Solid pick for the price — vibrant full HD display and comfortable trackpad for long work sessions.,5.0,synthetic_demo
+LAP-030,Cannot recommend at this price — dim washed-out screen display with noticeable glare and dull colours.,1.0,synthetic_demo
+LAP-030,"Decent Acer notebook overall, though keyboard comfort is good, while charger speed and battery life are ordinary.",3.0,synthetic_demo
+LAP-031,Cannot recommend at this price — weak battery drain that forces you to carry the charger everywhere.,1.5,synthetic_demo
+LAP-032,Great everyday value on this Acer machine: crisp screen display with bright IPS colours and clear text.,4.0,synthetic_demo
+LAP-032,"Cannot recommend at this price — flimsy plastic build quality, loud fan noise, and uncomfortable heat.",1.5,synthetic_demo
+LAP-033,Returned after a few days because dim washed-out screen display with noticeable glare and dull colours.,2.0,synthetic_demo
+LAP-033,"Expected much better reliability, but flimsy plastic build quality, loud fan noise, and uncomfortable heat.",2.0,synthetic_demo
+LAP-034,Returned after a few days because weak battery drain that forces you to carry the charger everywhere.,2.0,synthetic_demo
+LAP-034,Really impressed after two weeks with this notebook: smooth performance during heavy multitasking and fast boot times.,4.0,synthetic_demo
+LAP-035,"Reasonable mid-range laptop — multitasking works smoothly enough, though the fan gets noticeable under load.",3.0,synthetic_demo
+LAP-035,"Expected much better reliability, but slow laggy performance and frequent freeze issues when opening multiple tabs.",1.5,synthetic_demo
