@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — ShopSage AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="commerce-page">
+  <div class="commerce-heading">
+    <span class="eyebrow">ORDER CHECKOUT</span>
+    <h1>Complete your <span>demo order.</span></h1>
+    <p>Enter delivery details below to confirm your laptop shortlist order.</p>
+  </div>
+
+  <div class="demo-notice">
+    <div>ⓘ</div>
+    <div>
+      <strong>Simulated Academic Checkout</strong>
+      ShopSage AI does not process real payments or collect card numbers, expiry dates, or CVVs.
+      Submitted orders are saved locally for your current browser session only.
+    </div>
+  </div>
+
+  {% if cart['items'] %}
+  <div class="commerce-layout">
+    <form class="commerce-panel" action="{{ url_for('checkout_page') }}" method="POST" id="checkout-form">
+      <div class="panel-header">
+        <h2>Shipping &amp; contact details</h2>
+      </div>
+
+      {% if error %}
+      <div class="form-error-banner" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <div class="checkout-form-grid">
+        <div class="form-field">
+          <label for="customer_name">Full name *</label>
+          <input
+            type="text"
+            id="customer_name"
+            name="customer_name"
+            required
+            minlength="2"
+            placeholder="e.g. Ayesha Khan"
+            value="{{ form_data.get('customer_name', '') }}"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="customer_email">Email address *</label>
+          <input
+            type="email"
+            id="customer_email"
+            name="customer_email"
+            required
+            placeholder="ayesha@example.com"
+            value="{{ form_data.get('customer_email', '') }}"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="customer_phone">Phone number</label>
+          <input
+            type="tel"
+            id="customer_phone"
+            name="customer_phone"
+            placeholder="+92 300 0000000"
+            value="{{ form_data.get('customer_phone', '') }}"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="country">Country *</label>
+          <input
+            type="text"
+            id="country"
+            name="country"
+            required
+            placeholder="Pakistan"
+            value="{{ form_data.get('country', 'Pakistan') }}"
+          >
+        </div>
+
+        <div class="form-field full-width">
+          <label for="shipping_address">Street address *</label>
+          <input
+            type="text"
+            id="shipping_address"
+            name="shipping_address"
+            required
+            minlength="5"
+            placeholder="House / Street / Apartment"
+            value="{{ form_data.get('shipping_address', '') }}"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="city">City *</label>
+          <input
+            type="text"
+            id="city"
+            name="city"
+            required
+            minlength="2"
+            placeholder="Karachi"
+            value="{{ form_data.get('city', '') }}"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="postal_code">Postal code</label>
+          <input
+            type="text"
+            id="postal_code"
+            name="postal_code"
+            placeholder="75500"
+            value="{{ form_data.get('postal_code', '') }}"
+          >
+        </div>
+
+        <div class="form-field full-width">
+          <label>Simulated payment option *</label>
+          <div class="payment-options">
+            {% set selected_method = form_data.get('payment_method', 'cash_on_delivery') %}
+            {% for key, label in payment_methods.items() %}
+            <label class="payment-option">
+              <input
+                type="radio"
+                name="payment_method"
+                value="{{ key }}"
+                {% if selected_method == key %}checked{% endif %}
+              >
+              <span>{{ label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="form-field full-width">
+          <label for="order_notes">Delivery instructions (optional)</label>
+          <textarea
+            id="order_notes"
+            name="order_notes"
+            rows="3"
+            placeholder="Any delivery timing or handling notes..."
+          >{{ form_data.get('order_notes', '') }}</textarea>
+        </div>
+      </div>
+
+      <div style="margin-top:22px;">
+        <button type="submit" class="primary-cta-btn">Place Demo Order ↗</button>
+      </div>
+    </form>
+
+    <aside class="commerce-panel summary-card">
+      <div class="panel-header">
+        <h2>Order summary</h2>
+        <a href="{{ url_for('cart_page') }}" style="font-size:12px;color:#89505a;font-weight:700;">Edit cart</a>
+      </div>
+
+      <div class="mini-items-list">
+        {% for item in cart['items'] %}
+        <div class="mini-item">
+          <span>{{ item.quantity }} × {{ item.title }}</span>
+          <strong>{{ item.currency }} {{ "{:,.2f}".format(item.line_total) }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="summary-lines">
+        <div class="summary-line">
+          <span>Subtotal ({{ cart.item_count }} item{{ 's' if cart.item_count != 1 else '' }})</span>
+          <strong>{{ cart.currency }} {{ "{:,.2f}".format(cart.subtotal) }}</strong>
+        </div>
+        <div class="summary-line">
+          <span>Shipping</span>
+          <strong>{% if cart.shipping_cost == 0 %}Free{% else %}{{ cart.currency }} {{ "{:,.2f}".format(cart.shipping_cost) }}{% endif %}</strong>
+        </div>
+        <div class="summary-line summary-total">
+          <span>Order total</span>
+          <strong>{{ cart.currency }} {{ "{:,.2f}".format(cart.total_amount) }}</strong>
+        </div>
+      </div>
+    </aside>
+  </div>
+  {% else %}
+  <div class="commerce-empty">
+    <span class="eyebrow">NO ITEMS TO CHECKOUT</span>
+    <h2>Your cart is currently empty.</h2>
+    <p>Add at least one laptop to your cart before proceeding to checkout.</p>
+    <a href="{{ url_for('search') }}">Browse laptops ↗</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

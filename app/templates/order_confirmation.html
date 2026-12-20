@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_number }} — ShopSage AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="commerce-page">
+  <div class="confirmation-banner">
+    <div class="confirmation-check">✓</div>
+    <div>
+      <h2>Demo order confirmed — {{ order.order_number }}</h2>
+      <p>Thank you, {{ order.customer_name }}. A local receipt has been saved to your session history.</p>
+    </div>
+  </div>
+
+  <div class="commerce-panel">
+    <div class="panel-header">
+      <h2>Order details</h2>
+      <span class="order-status-pill">{{ order.status }} (demo)</span>
+    </div>
+
+    <div class="order-meta-grid">
+      <div class="order-meta-box">
+        <small>Order number</small>
+        <strong>{{ order.order_number }}</strong>
+      </div>
+      <div class="order-meta-box">
+        <small>Placed on</small>
+        <strong>{{ order.created_at }}</strong>
+      </div>
+      <div class="order-meta-box">
+        <small>Payment option</small>
+        <strong>{{ order.payment_method_label }}</strong>
+      </div>
+      <div class="order-meta-box">
+        <small>Shipping destination</small>
+        <strong>{{ order.shipping_address }}, {{ order.city }}{% if order.postal_code %} {{ order.postal_code }}{% endif %}, {{ order.country }}</strong>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="order-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Brand</th>
+            <th>Unit price</th>
+            <th>Qty</th>
+            <th>Line total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order['items'] %}
+          <tr>
+            <td>
+              {% if item.product_id %}
+              <a href="{{ url_for('product_detail', product_id=item.product_id) }}" style="font-weight:700;color:#321e24;">{{ item.product_title }}</a>
+              {% else %}
+              <strong>{{ item.product_title }}</strong>
+              {% endif %}
+            </td>
+            <td>{{ item.product_brand or '—' }}</td>
+            <td>{{ item.currency }} {{ "{:,.2f}".format(item.unit_price) }}</td>
+            <td>{{ item.quantity }}</td>
+            <td><strong>{{ item.currency }} {{ "{:,.2f}".format(item.line_total) }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="summary-lines" style="max-width:340px;margin-left:auto;margin-top:22px;">
+      <div class="summary-line">
+        <span>Subtotal</span>
+        <strong>{{ order.currency }} {{ "{:,.2f}".format(order.subtotal) }}</strong>
+      </div>
+      <div class="summary-line">
+        <span>Shipping</span>
+        <strong>{% if order.shipping_cost == 0 %}Free{% else %}{{ order.currency }} {{ "{:,.2f}".format(order.shipping_cost) }}{% endif %}</strong>
+      </div>
+      <div class="summary-line summary-total">
+        <span>Total</span>
+        <strong>{{ order.currency }} {{ "{:,.2f}".format(order.total_amount) }}</strong>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;">
+      <a class="primary-cta-btn" style="width:auto;" href="{{ url_for('search') }}">Continue Shopping ↗</a>
+      <a class="secondary-cta-link" style="width:auto;margin-top:0;" href="{{ url_for('orders_page') }}">All Session Orders</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

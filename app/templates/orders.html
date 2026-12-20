@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Your Orders — ShopSage AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="commerce-page">
+  <div class="commerce-heading">
+    <span class="eyebrow">SESSION ORDER HISTORY</span>
+    <h1>Your demo <span>orders.</span></h1>
+    <p>Orders placed in this browser session are listed below for your reference.</p>
+  </div>
+
+  {% if orders %}
+  <div class="orders-list">
+    {% for order in orders %}
+    <article class="order-history-card">
+      <div>
+        <small style="color:#a17d43;font-weight:800;letter-spacing:1px;">{{ order.order_number }}</small>
+        <h2 style="font-family:'Manrope',sans-serif;font-size:18px;margin:4px 0;">
+          {{ order.item_count }} item{{ 's' if order.item_count != 1 else '' }} · {{ order.currency }} {{ "{:,.2f}".format(order.total_amount) }}
+        </h2>
+        <p style="color:#796c65;font-size:12px;">
+          Placed {{ order.created_at }} · {{ order.payment_method_label }} · Ship to {{ order.city }}, {{ order.country }}
+        </p>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span class="order-status-pill">{{ order.status }}</span>
+        <a class="primary-cta-btn" style="width:auto;padding:10px 16px;" href="{{ url_for('order_confirmation', order_number=order.order_number) }}">
+          View Receipt ↗
+        </a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="commerce-empty">
+    <span class="eyebrow">NO ORDERS YET</span>
+    <h2>You haven't placed a demo order yet.</h2>
+    <p>Explore the laptop catalogue, add a laptop to your cart, and complete checkout to see your order here.</p>
+    <a href="{{ url_for('search') }}">Discover laptops ↗</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

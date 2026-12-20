@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart — ShopSage AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="commerce-page">
+  <div class="commerce-heading">
+    <span class="eyebrow">YOUR SELECTION</span>
+    <h1>Your shopping <span>cart.</span></h1>
+    <p>Review selected laptops, adjust quantities, and proceed to simulated checkout.</p>
+  </div>
+
+  {% if cart['items'] %}
+  <div class="commerce-layout" id="cart-layout">
+    <div class="commerce-panel">
+      <div class="panel-header">
+        <h2>Items (<span id="cart-item-count">{{ cart.item_count }}</span>)</h2>
+        <button type="button" class="text-link-danger" id="clear-cart-btn">Clear cart</button>
+      </div>
+
+      <div class="cart-list" id="cart-list">
+        {% for item in cart['items'] %}
+        <article class="cart-item-row" data-product-id="{{ item.product_id }}">
+          <a class="cart-thumb" href="{{ url_for('product_detail', product_id=item.product_id) }}">
+            <img
+              src="{{ item.image_url }}"
+              alt="{{ item.title }}"
+              onerror="this.onerror=null;this.src='{{ item.fallback_image }}';"
+            >
+          </a>
+
+          <div class="cart-item-info">
+            <small>{{ item.brand or item.category }}</small>
+            <h3>
+              <a href="{{ url_for('product_detail', product_id=item.product_id) }}">{{ item.title }}</a>
+            </h3>
+            <p class="cart-item-specs">
+              {{ item.processor or 'Processor N/A' }} · {{ item.ram or 'RAM N/A' }} · {{ item.storage or 'Storage N/A' }}
+            </p>
+            <div class="cart-item-controls">
+              <div class="cart-qty-stepper">
+                <button type="button" class="qty-dec" aria-label="Decrease quantity">−</button>
+                <span class="qty-val">{{ item.quantity }}</span>
+                <button type="button" class="qty-inc" aria-label="Increase quantity">+</button>
+              </div>
+              <button type="button" class="text-link-danger remove-item-btn">Remove</button>
+            </div>
+          </div>
+
+          <div class="cart-item-price">
+            <strong class="line-total">{{ item.currency }} {{ "{:,.2f}".format(item.line_total) }}</strong>
+            <small>{{ item.currency }} {{ "{:,.2f}".format(item.unit_price) }} each</small>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="commerce-panel summary-card">
+      <div class="panel-header">
+        <h2>Order summary</h2>
+      </div>
+
+      <div class="shipping-hint" id="shipping-hint">
+        {% if cart.shipping_cost == 0 %}
+        You qualify for <strong>free standard shipping</strong> (orders {{ cart.currency }} {{ "{:,.0f}".format(cart.free_shipping_threshold) }}+).
+        {% else %}
+        Orders under {{ cart.currency }} {{ "{:,.0f}".format(cart.free_shipping_threshold) }} carry a flat {{ cart.currency }} 25.00 shipping fee.
+        {% endif %}
+      </div>
+
+      <div class="summary-lines">
+        <div class="summary-line">
+          <span>Subtotal</span>
+          <strong id="summary-subtotal">{{ cart.currency }} {{ "{:,.2f}".format(cart.subtotal) }}</strong>
+        </div>
+        <div class="summary-line">
+          <span>Shipping</span>
+          <strong id="summary-shipping">
+            {% if cart.shipping_cost == 0 %}Free{% else %}{{ cart.currency }} {{ "{:,.2f}".format(cart.shipping_cost) }}{% endif %}
+          </strong>
+        </div>
+        <div class="summary-line summary-total">
+          <span>Total</span>
+          <strong id="summary-total">{{ cart.currency }} {{ "{:,.2f}".format(cart.total_amount) }}</strong>
+        </div>
+      </div>
+
+      <a class="primary-cta-btn" href="{{ url_for('checkout_page') }}">
+        Proceed to Checkout ↗
+      </a>
+      <a class="secondary-cta-link" href="{{ url_for('search') }}">
+        Continue Shopping
+      </a>
+      <a class="secondary-cta-link" href="{{ url_for('orders_page') }}">
+        View Session Orders
+      </a>
+    </aside>
+  </div>
+  {% else %}
+  <div class="commerce-empty">
+    <span class="eyebrow">EMPTY BAG</span>
+    <h2>Your shopping cart is empty.</h2>
+    <p>Discover laptops tailored to your workload and budget, then add your picks here.</p>
+    <a href="{{ url_for('search') }}">Explore laptops ↗</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function formatMoney(currency, value) {
+  return `${currency} ${Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function applyCartUpdate(cart) {
+  if (window.updateCartBadge) {
+    window.updateCartBadge(cart.item_count);
+  }
+  if (!cart.items || cart.items.length === 0) {
+    window.location.reload();
+    return;
+  }
+
+  document.getElementById('cart-item-count').textContent = String(cart.item_count);
+  document.getElementById('summary-subtotal').textContent = formatMoney(cart.currency, cart.subtotal);
+  document.getElementById('summary-shipping').textContent =
+    cart.shipping_cost === 0 ? 'Free' : formatMoney(cart.currency, cart.shipping_cost);
+  document.getElementById('summary-total').textContent = formatMoney(cart.currency, cart.total_amount);
+
+  const hint = document.getElementById('shipping-hint');
+  if (cart.shipping_cost === 0) {
+    hint.innerHTML = `You qualify for <strong>free standard shipping</strong> (orders ${cart.currency} ${Number(cart.free_shipping_threshold).toLocaleString()}+).`;
+  } else {
+    hint.textContent = `Orders under ${cart.currency} ${Number(cart.free_shipping_threshold).toLocaleString()} carry a flat ${cart.currency} 25.00 shipping fee.`;
+  }
+
+  const byId = new Map(cart.items.map(i => [i.product_id, i]));
+  document.querySelectorAll('.cart-item-row').forEach(row => {
+    const pid = Number(row.dataset.productId);
+    const item = byId.get(pid);
+    if (!item) {
+      row.remove();
+      return;
+    }
+    row.querySelector('.qty-val').textContent = String(item.quantity);
+    row.querySelector('.line-total').textContent = formatMoney(item.currency, item.line_total);
+  });
+}
+
+document.querySelectorAll('.cart-item-row').forEach(row => {
+  const pid = Number(row.dataset.productId);
+
+  row.querySelector('.qty-inc').addEventListener('click', async () => {
+    const current = Number(row.querySelector('.qty-val').textContent);
+    if (current >= 20) return;
+    const res = await fetch(`/api/cart/items/${pid}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quantity: current + 1 })
+    });
+    if (res.ok) applyCartUpdate(await res.json());
+  });
+
+  row.querySelector('.qty-dec').addEventListener('click', async () => {
+    const current = Number(row.querySelector('.qty-val').textContent);
+    const res = await fetch(`/api/cart/items/${pid}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quantity: current - 1 })
+    });
+    if (res.ok) applyCartUpdate(await res.json());
+  });
+
+  row.querySelector('.remove-item-btn').addEventListener('click', async () => {
+    const res = await fetch(`/api/cart/items/${pid}`, { method: 'DELETE' });
+    if (res.ok) applyCartUpdate(await res.json());
+  });
+});
+
+const clearBtn = document.getElementById('clear-cart-btn');
+if (clearBtn) {
+  clearBtn.addEventListener('click', async () => {
+    const res = await fetch('/api/cart', { method: 'DELETE' });
+    if (res.ok) applyCartUpdate(await res.json());
+  });
+}
+</script>
+{% endblock %}

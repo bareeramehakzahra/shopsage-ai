@@ -1,4 +1,5 @@
 from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
+from app.routes.interactions import get_or_create_session_id
 from app.services.admin_service import (
     authenticate_admin,
     get_admin_logs,
@@ -7,6 +8,14 @@ from app.services.admin_service import (
     import_csv_text,
     list_all_products_admin,
     log_admin_action,
+)
+from app.services.cart_service import (
+    ALLOWED_PAYMENT_METHODS,
+    create_order_from_cart,
+    get_cart,
+    get_order_by_number,
+    list_orders_for_session,
+    validate_checkout_payload,
 )
 from app.services.interaction_service import get_feedback_summary, get_preferences
 from app.services.product_service import get_categories_and_brands, get_product_by_id
@@ -34,17 +43,22 @@ def _to_template_product(product: dict, explanation: str | None = None) -> dict:
         "name": product["title"],
         "brand": product.get("brand") or "",
         "category": category,
+        "description": product.get("description") or "",
         "price": product.get("price") or 0.0,
         "currency": product.get("currency") or "EUR",
         "image_url": image_url,
         "fallback_image": fallback_image,
+        "product_code": attrs.get("Product Code") or "",
         "processor": attrs.get("CPU") or "",
         "ram": attrs.get("RAM") or "",
         "storage": attrs.get("Storage") or "",
         "gpu": attrs.get("GPU") or "",
         "screen": attrs.get("Screen Size") or "",
+        "screen_resolution": attrs.get("Screen Resolution") or "",
         "os": attrs.get("OS") or "",
         "weight": attrs.get("Weight") or "",
+        "review_count": product.get("review_count") or 0,
+        "avg_rating": product.get("avg_rating"),
         "source": product.get("source") or "",
         "updated_at": product.get("updated_at") or "",
         "explanation": explanation or "",
@@ -227,7 +241,78 @@ def register_page_routes(app: Flask) -> None:
         product = get_product_by_id(product_id)
         if product is None:
             abort(404)
-        return render_template("product.html", product=_to_template_product(product))
+        template_product = _to_template_product(product)
+        related_products = [
+            item
+            for item in _load_all_template_products()
+            if item["id"] != product_id
+            and item["category"].lower() == (template_product["category"] or "").lower()
+        ][:3]
+        return render_template(
+            "product.html",
+            product=template_product,
+            related_products=related_products,
+        )
+
+    @app.get("/cart")
+    def cart_page():
+        sid = session.get("shopsage_session_id")
+        cart = get_cart(sid)
+        return render_template("cart.html", cart=cart)
+
+    @app.route("/checkout", methods=["GET", "POST"])
+    def checkout_page():
+        sid = session.get("shopsage_session_id")
+        cart = get_cart(sid)
+        error = None
+        form_data: dict[str, str] = {}
+
+        if request.method == "POST":
+            form_data = {
+                "customer_name": request.form.get("customer_name", ""),
+                "customer_email": request.form.get("customer_email", ""),
+                "customer_phone": request.form.get("customer_phone", ""),
+                "shipping_address": request.form.get("shipping_address", ""),
+                "city": request.form.get("city", ""),
+                "postal_code": request.form.get("postal_code", ""),
+                "country": request.form.get("country", "International"),
+                "payment_method": request.form.get("payment_method", "cash_on_delivery"),
+                "order_notes": request.form.get("order_notes", ""),
+            }
+            cleaned, err = validate_checkout_payload(form_data)
+            if err or cleaned is None:
+                error = err
+            else:
+                active_sid = get_or_create_session_id()
+                order, order_err = create_order_from_cart(active_sid, cleaned)
+                if order_err or order is None:
+                    error = order_err
+                else:
+                    return redirect(url_for("order_confirmation", order_number=order["order_number"]))
+
+        return render_template(
+            "checkout.html",
+            cart=cart,
+            payment_methods=ALLOWED_PAYMENT_METHODS,
+            error=error,
+            form_data=form_data,
+        )
+
+    @app.get("/order/<string:order_number>")
+    def order_confirmation(order_number: str):
+        sid = session.get("shopsage_session_id")
+        if not sid:
+            abort(404)
+        order = get_order_by_number(order_number, session_id=sid)
+        if order is None:
+            abort(404)
+        return render_template("order_confirmation.html", order=order)
+
+    @app.get("/orders")
+    def orders_page():
+        sid = session.get("shopsage_session_id")
+        orders = list_orders_for_session(sid)
+        return render_template("orders.html", orders=orders)
 
     @app.get("/comparison")
     def comparison():

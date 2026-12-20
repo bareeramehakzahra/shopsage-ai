@@ -354,6 +354,29 @@
     color: #38252a;
 }
 
+.product-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.add-cart-button {
+    background: #321e24;
+    border: 1px solid #321e24;
+    color: #f8f0e4;
+    border-radius: 4px;
+    padding: 9px 12px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.add-cart-button:hover {
+    background: #8b3948;
+    border-color: #8b3948;
+}
+
 .compare-button {
     background: transparent;
     border: 1px solid #c6a15b;

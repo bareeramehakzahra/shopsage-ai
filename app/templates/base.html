@@ -64,11 +64,23 @@
                 About
             </a>
 
+            <a href="{{ url_for('orders_page') }}"
+               {% if request.endpoint in ('orders_page', 'order_confirmation') %}aria-current="page"{% endif %}>
+                Orders
+            </a>
+
         </nav>
 
-        <a class="header-cta" href="{{ url_for('search') }}">
-            Find your laptop <span>↗</span>
-        </a>
+        <div class="header-actions">
+            <a class="header-cart" href="{{ url_for('cart_page') }}" aria-label="Shopping cart">
+                <span>Cart</span>
+                <span class="cart-badge" id="header-cart-count">{{ cart_count or 0 }}</span>
+            </a>
+
+            <a class="header-cta" href="{{ url_for('search') }}">
+                Find your laptop <span>↗</span>
+            </a>
+        </div>
 
     </header>
 
@@ -105,6 +117,8 @@
         </div>
 
     </footer>
+
+    <div id="shopsage-toast" class="shopsage-toast" role="status" aria-live="polite" hidden></div>
 
     <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 

@@ -38,3 +38,31 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 });
+
+window.updateCartBadge = function updateCartBadge(count) {
+    const badge = document.getElementById("header-cart-count");
+    if (badge) {
+        badge.textContent = String(count);
+    }
+};
+
+let _toastTimer = null;
+window.showShopSageToast = function showShopSageToast(message, actionHref, actionLabel) {
+    const toast = document.getElementById("shopsage-toast");
+    if (!toast) return;
+    toast.replaceChildren();
+    const text = document.createElement("span");
+    text.textContent = message;
+    toast.appendChild(text);
+    if (actionHref && actionLabel) {
+        const link = document.createElement("a");
+        link.href = actionHref;
+        link.textContent = actionLabel;
+        toast.appendChild(link);
+    }
+    toast.hidden = false;
+    if (_toastTimer) clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => {
+        toast.hidden = true;
+    }, 3600);
+};

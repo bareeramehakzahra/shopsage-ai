@@ -117,8 +117,14 @@
               </h3>
               <strong>{{ product.currency }} {{ "{:,.0f}".format(product.price) }}</strong>
               <br>
-              <button type="button" class="remove-compare"
-                      data-remove-id="{{ product.id }}">Remove</button>
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+                <button type="button" class="add-cart-compare"
+                        data-product-id="{{ product.id }}"
+                        style="padding:8px 14px;border:1px solid #321e24;border-radius:6px;background:#321e24;color:#f8f0e4;cursor:pointer;font-size:12px;font-weight:700;">+ Add to Cart</button>
+                <button type="button" class="remove-compare"
+                        data-remove-id="{{ product.id }}"
+                        style="margin-top:0;">Remove</button>
+              </div>
             </div>
           </th>
           {% endfor %}
@@ -182,6 +188,26 @@
 
 {% block scripts %}
 <script>
+document.querySelectorAll('.add-cart-compare').forEach(button => {
+  button.addEventListener('click', async () => {
+    const pid = Number(button.dataset.productId);
+    const res = await fetch('/api/cart/items', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: pid, quantity: 1 })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      if (window.updateCartBadge) window.updateCartBadge(data.item_count);
+      button.textContent = 'Added ✓';
+      setTimeout(() => { button.textContent = '+ Add to Cart'; }, 1400);
+      if (window.showShopSageToast) {
+        window.showShopSageToast(`Added to cart (${data.item_count} in bag)`, "{{ url_for('cart_page') }}", 'View Cart ↗');
+      }
+    }
+  });
+});
+
 document.querySelectorAll('.remove-compare').forEach(button => {
   button.addEventListener('click', () => {
     let ids = JSON.parse(localStorage.getItem('shopsageCompare') || '[]');

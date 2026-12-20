@@ -1,55 +1,9 @@
-
 {% extends "base.html" %}
 
 {% block title %}{{ product.name }} — ShopSage AI{% endblock %}
 
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
-<style>
-.detail-image {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 320px;
-}
-.detail-image img {
-  max-width: 100%;
-  max-height: 380px;
-  object-fit: contain;
-}
-.product-image-fallback {
-  display: none;
-  text-align: center;
-  padding: 55px 20px;
-  color: #765b48;
-}
-.product-image-fallback span {
-  display: block;
-  font-size: 48px;
-  margin-bottom: 12px;
-}
-.detail-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.detail-secondary {
-  cursor: pointer;
-}
-.detail-lower a {
-  display: inline-block;
-}
-.spec-list div {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-}
-@media(max-width:600px) {
-  .detail-actions > * { width: 100%; }
-  .spec-list div { flex-wrap: wrap; }
-}
-</style>
 {% endblock %}
 
 {% block content %}
@@ -58,27 +12,26 @@
   <div class="product-breadcrumb">
     <a href="{{ url_for('home') }}">Home</a> /
     <a href="{{ url_for('search') }}">Laptops</a> /
-    {{ product.name }}
+    {% if product.category %}
+    <a href="{{ url_for('search', category=product.category) }}">{{ product.category }}</a> /
+    {% endif %}
+    <span>{{ product.name }}</span>
   </div>
 
   <div class="product-detail-layout">
 
     <div class="detail-image">
-      <span class="detail-tag">{{ product.brand }}</span>
-
-      {% if product.image_url %}
-      <img
-        src="{{ product.image_url }}"
-        alt="{{ product.brand }} {{ product.name }} laptop"
-        loading="eager"
-        onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <span class="detail-tag">{{ product.brand or 'Laptop' }}</span>
+      {% if product.product_code %}
+      <span class="detail-code">{{ product.product_code }}</span>
       {% endif %}
 
-      <div class="product-image-fallback">
-        <span>▱</span>
-        <strong>{{ product.brand }} {{ product.name }}</strong>
-        <p>Product image currently unavailable</p>
-      </div>
+      <img
+        src="{{ product.image_url or product.fallback_image }}"
+        alt="{{ product.brand }} {{ product.name }} laptop"
+        loading="eager"
+        onerror="this.onerror=null;this.src='{{ product.fallback_image }}';"
+      >
     </div>
 
     <div class="detail-content">
@@ -87,18 +40,46 @@
 
       <h1>{{ product.name }}</h1>
 
-      <p class="detail-category">{{ product.category }}</p>
+      <div class="detail-meta-row">
+        <span class="detail-category">{{ product.category }}</span>
+        <span class="detail-stock-pill">In Catalogue · Free shipping over {{ product.currency }} 1,000</span>
+      </div>
 
       <div class="detail-price">
-        {{ product.currency }} {{ "{:,.0f}".format(product.price) }}
+        {{ product.currency }} {{ "{:,.2f}".format(product.price) }}
       </div>
 
       <p class="price-note">
         Source: {{ product.source or 'Local catalogue' }} · Updated: {{ product.updated_at or 'Not available' }}
+        {% if product.review_count %}
+        · {{ product.review_count }} review(s){% if product.avg_rating is not none %} (avg {{ product.avg_rating }}/5){% endif %}
+        {% endif %}
       </p>
 
+      {% if product.description %}
+      <p class="detail-description">{{ product.description }}</p>
+      {% endif %}
+
+      <div class="purchase-controls">
+        <div class="qty-stepper" aria-label="Quantity selector">
+          <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+          <input type="number" id="qty-input" value="1" min="1" max="20" aria-label="Quantity">
+          <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+        </div>
+
+        <button class="detail-primary" type="button" id="addToCartBtn">
+          + Add to Cart
+        </button>
+
+        <button class="detail-buy-now" type="button" id="buyNowBtn">
+          Buy Now ↗
+        </button>
+      </div>
+
+      <p id="cart-message" class="cart-status-line" role="status" aria-live="polite"></p>
+
       <div class="detail-actions">
-        <button class="detail-primary" type="button" id="addCompare">
+        <button class="detail-secondary" type="button" id="addCompare">
           + Add to comparison
         </button>
 
@@ -107,62 +88,61 @@
         </a>
       </div>
 
-      <div style="display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap;">
-        <span style="font-size:12px;color:#765b48;">Was this listing helpful?</span>
-        <button type="button" class="detail-feedback-btn" data-feedback-type="useful" style="padding:6px 12px;font-size:12px;border:1px solid #d9cbb8;border-radius:6px;background:#faf8f4;color:#541c2b;cursor:pointer;">Useful</button>
-        <button type="button" class="detail-feedback-btn" data-feedback-type="not_useful" style="padding:6px 12px;font-size:12px;border:1px solid #d9cbb8;border-radius:6px;background:#faf8f4;color:#765b48;cursor:pointer;">Not useful</button>
-        <button type="button" class="detail-feedback-btn" data-feedback-type="shortlist" style="padding:6px 12px;font-size:12px;border:1px solid #8b3442;border-radius:6px;background:#fff;color:#541c2b;cursor:pointer;">Shortlist</button>
+      <div class="detail-feedback-row">
+        <span>Was this listing helpful?</span>
+        <button type="button" class="detail-feedback-btn" data-feedback-type="useful">Useful</button>
+        <button type="button" class="detail-feedback-btn" data-feedback-type="not_useful">Not useful</button>
+        <button type="button" class="detail-feedback-btn" data-feedback-type="shortlist">Shortlist</button>
         <span id="detail-feedback-msg" style="font-size:12px;color:#438568;"></span>
       </div>
 
-      <p id="compare-message" role="status" aria-live="polite"></p>
+      <p id="compare-message" role="status" aria-live="polite" style="font-size:12px;color:#8b3442;margin-top:8px;"></p>
 
       <div class="detail-divider"></div>
 
       <h2>Key specifications</h2>
 
       <div class="spec-list">
-
         <div>
           <span>Brand</span>
           <strong>{{ product.brand or 'Not available' }}</strong>
         </div>
-
-        <div>
-          <span>Processor</span>
-          <strong>{{ product.processor or 'Not available' }}</strong>
-        </div>
-
-        <div>
-          <span>Memory</span>
-          <strong>{{ product.ram or 'Not available' }}</strong>
-        </div>
-
         <div>
           <span>Category</span>
           <strong>{{ product.category or 'Not available' }}</strong>
         </div>
-
+        <div>
+          <span>Processor</span>
+          <strong>{{ product.processor or 'Not available' }}</strong>
+        </div>
+        <div>
+          <span>Memory</span>
+          <strong>{{ product.ram or 'Not available' }}</strong>
+        </div>
         <div>
           <span>Storage</span>
           <strong>{{ product.storage or 'Not available' }}</strong>
         </div>
-
         <div>
           <span>Graphics</span>
           <strong>{{ product.gpu or 'Not available' }}</strong>
         </div>
-
+        <div>
+          <span>Screen Size</span>
+          <strong>{{ product.screen or 'Not available' }}</strong>
+        </div>
+        <div>
+          <span>Screen Resolution</span>
+          <strong>{{ product.screen_resolution or 'Not available' }}</strong>
+        </div>
         <div>
           <span>Operating System</span>
           <strong>{{ product.os or 'Not available' }}</strong>
         </div>
-
         <div>
           <span>Weight</span>
           <strong>{{ product.weight or 'Not available' }}</strong>
         </div>
-
       </div>
 
       <div class="ai-note">
@@ -170,14 +150,52 @@
         <div>
           <strong>ShopSage insight</strong>
           <p>
-            Review the available specifications and compare this laptop
-            with other options before making your decision.
+            Review the available specifications, compare this laptop side by side,
+            or add it to your cart to proceed through our simulated demo checkout.
           </p>
         </div>
       </div>
 
     </div>
   </div>
+
+  {% if related_products %}
+  <section class="related-section">
+    <div class="related-header">
+      <div>
+        <span class="eyebrow">SIMILAR OPTIONS</span>
+        <h2>More in {{ product.category }}</h2>
+      </div>
+      <a href="{{ url_for('search', category=product.category) }}">View all {{ product.category }} ↗</a>
+    </div>
+
+    <div class="related-grid">
+      {% for item in related_products %}
+      <article class="related-card">
+        <a class="related-card-img" href="{{ url_for('product_detail', product_id=item.id) }}">
+          <img
+            src="{{ item.image_url or item.fallback_image }}"
+            alt="{{ item.name }}"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='{{ item.fallback_image }}';"
+          >
+        </a>
+        <div class="related-card-body">
+          <small>{{ item.brand or item.category }}</small>
+          <h3>
+            <a href="{{ url_for('product_detail', product_id=item.id) }}">{{ item.name }}</a>
+          </h3>
+          <p>{{ item.processor or 'Processor N/A' }} · {{ item.ram or 'RAM N/A' }}</p>
+          <div class="related-card-footer">
+            <strong>{{ item.currency }} {{ "{:,.0f}".format(item.price) }}</strong>
+            <button type="button" class="related-add-btn" data-product-id="{{ item.id }}">+ Add to cart</button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
   <section class="detail-lower">
     <span class="eyebrow">MAKE AN INFORMED DECISION</span>
@@ -195,6 +213,86 @@
 
 {% block scripts %}
 <script>
+const productId = Number('{{ product.id }}');
+const qtyInput = document.getElementById('qty-input');
+
+function clampQty(val) {
+  const n = parseInt(val, 10);
+  if (Number.isNaN(n) || n < 1) return 1;
+  if (n > 20) return 20;
+  return n;
+}
+
+document.getElementById('qty-minus').addEventListener('click', () => {
+  qtyInput.value = String(clampQty(Number(qtyInput.value) - 1));
+});
+
+document.getElementById('qty-plus').addEventListener('click', () => {
+  qtyInput.value = String(clampQty(Number(qtyInput.value) + 1));
+});
+
+qtyInput.addEventListener('change', () => {
+  qtyInput.value = String(clampQty(qtyInput.value));
+});
+
+async function submitAddToCart(pid, quantity, redirectToCheckout = false) {
+  const statusEl = document.getElementById('cart-message');
+  const res = await fetch('/api/cart/items', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ product_id: pid, quantity })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    statusEl.style.color = '#8b2c37';
+    statusEl.textContent = data.error || 'Could not add item to cart.';
+    return;
+  }
+
+  if (window.updateCartBadge) {
+    window.updateCartBadge(data.item_count);
+  }
+
+  if (redirectToCheckout) {
+    window.location.href = "{{ url_for('checkout_page') }}";
+    return;
+  }
+
+  statusEl.style.color = '#2f6b4b';
+  statusEl.replaceChildren();
+  const textNode = document.createTextNode(`Added ${quantity} item(s) to your cart (${data.item_count} total). `);
+  const cartLink = document.createElement('a');
+  cartLink.href = "{{ url_for('cart_page') }}";
+  cartLink.textContent = 'View Cart';
+  const checkoutLink = document.createElement('a');
+  checkoutLink.href = "{{ url_for('checkout_page') }}";
+  checkoutLink.textContent = 'Checkout ↗';
+  statusEl.appendChild(textNode);
+  statusEl.appendChild(cartLink);
+  statusEl.appendChild(checkoutLink);
+
+  if (window.showShopSageToast) {
+    window.showShopSageToast(`Added to cart (${data.item_count} in bag)`, "{{ url_for('cart_page') }}", 'View Cart ↗');
+  }
+}
+
+document.getElementById('addToCartBtn').addEventListener('click', () => {
+  const qty = clampQty(qtyInput.value);
+  submitAddToCart(productId, qty, false);
+});
+
+document.getElementById('buyNowBtn').addEventListener('click', () => {
+  const qty = clampQty(qtyInput.value);
+  submitAddToCart(productId, qty, true);
+});
+
+document.querySelectorAll('.related-add-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const pid = Number(btn.dataset.productId);
+    submitAddToCart(pid, 1, false);
+  });
+});
+
 document.getElementById('addCompare').addEventListener('click', function () {
   const message = document.getElementById('compare-message');
   let ids = [];
@@ -206,9 +304,7 @@ document.getElementById('addCompare').addEventListener('click', function () {
     ids = [];
   }
 
-  const id = Number('{{ product.id }}');
-
-  if (ids.includes(id)) {
+  if (ids.includes(productId)) {
     window.location.href = '/comparison?ids=' + ids.join(',');
     return;
   }
@@ -218,7 +314,7 @@ document.getElementById('addCompare').addEventListener('click', function () {
     return;
   }
 
-  ids.push(id);
+  ids.push(productId);
   localStorage.setItem('shopsageCompare', JSON.stringify(ids));
 
   window.location.href = '/comparison?ids=' + ids.join(',');
@@ -230,7 +326,7 @@ document.querySelectorAll('.detail-feedback-btn').forEach(btn => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        product_id: Number('{{ product.id }}'),
+        product_id: productId,
         feedback_type: btn.dataset.feedbackType
       })
     });

@@ -82,7 +82,40 @@ Records optional shopper relevance feedback on an active product.
 
 ---
 
-## 5. Administrator APIs (Session Auth Required)
+## 5. Shopping Cart & Simulated Checkout
+
+Cart items and demo orders are persisted in SQLite and isolated per Flask browser session (`shopsage_session_id`).
+
+### `GET /api/cart`
+Returns the current session's cart items and computed totals (`items`, `item_count`, `subtotal`, `shipping_cost`, `free_shipping_threshold`, `total_amount`, `currency`).
+
+### `POST /api/cart/items`
+Adds an active product to the cart or increments its quantity (capped at 20 per product).
+- **JSON Body:** `{"product_id": 1, "quantity": 1}`
+- **Responses:** `201` updated cart | `400` | `404`
+
+### `PATCH /api/cart/items/<product_id>` or `PUT /api/cart/items/<product_id>`
+Updates the quantity for an existing cart item (`0` removes it, `1–20` updates it).
+- **JSON Body:** `{"quantity": 2}`
+- **Responses:** `200` updated cart | `400` | `404`
+
+### `DELETE /api/cart/items/<product_id>`
+Removes a single product from the cart (`200`).
+
+### `DELETE /api/cart`
+Clears all items from the session cart (`200`).
+
+### `POST /api/checkout`
+Validates shipping/contact details, creates a simulated demo order from the active cart, and clears the cart.
+- **JSON Body:** `{"customer_name": "...", "customer_email": "...", "shipping_address": "...", "city": "...", "country": "...", "payment_method": "cash_on_delivery"}` (`customer_phone`, `postal_code`, `order_notes` optional; `payment_method` in `cash_on_delivery`, `demo_card`, `bank_transfer`)
+- **Responses:** `201` `{"order": {...}}` | `400`
+
+### `GET /api/orders` & `GET /api/orders/<order_number>`
+Lists demo orders for the current session or fetches a single order receipt (`404` if not found in the caller's session).
+
+---
+
+## 6. Administrator APIs (Session Auth Required)
 
 All `/api/admin/*` endpoints (except `/api/admin/login`) require an authenticated admin session cookie and return `401` otherwise.
 
