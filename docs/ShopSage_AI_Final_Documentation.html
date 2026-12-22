@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ShopSage AI — Capstone Project Documentation (Batch AID-202511B+08B)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 15mm 15mm 16mm 15mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: #1f2937;
+      font-size: 10.5pt;
+      line-height: 1.55;
+      background: #ffffff;
+    }
+
+    .cover-page {
+      min-height: 256mm;
+      border: 1.5px solid #cbd5e1;
+      padding: 22mm 16mm 16mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+    }
+
+    .cover-top-rule {
+      height: 5px;
+      background: #1b3668;
+      margin-bottom: 12px;
+    }
+
+    .cover-kicker {
+      text-align: center;
+      color: #0e6b58;
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid #cbd5e1;
+    }
+
+    .cover-center {
+      text-align: center;
+      margin: 26px 0;
+    }
+
+    .cover-pill {
+      display: inline-block;
+      border: 1.5px solid #1b3668;
+      color: #1b3668;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      padding: 5px 14px;
+      margin-bottom: 18px;
+    }
+
+    .cover-center h1 {
+      font-size: 34pt;
+      color: #0f172a;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      margin-bottom: 10px;
+    }
+
+    .cover-accent {
+      width: 54px;
+      height: 4px;
+      background: #0e6b58;
+      margin: 0 auto 16px;
+    }
+
+    .cover-subtitle {
+      font-size: 12pt;
+      color: #334155;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      color: #1b3668;
+      font-size: 9pt;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin: 18px 0 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 9.5pt;
+      break-inside: avoid;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #1b3668;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .meta-table td:first-child {
+      width: 30%;
+      font-weight: 700;
+      color: #1b3668;
+      background: #f8fafc;
+    }
+
+    .cover-footer {
+      border-top: 2px solid #0f172a;
+      padding-top: 10px;
+      text-align: center;
+      font-size: 9pt;
+      color: #475569;
+    }
+
+    .page-header-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #1b3668;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      font-size: 8.5pt;
+      color: #0e6b58;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+
+    h2.doc-h2 {
+      color: #1b3668;
+      font-size: 13pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin: 18px 0 10px;
+      break-after: avoid;
+    }
+
+    h3.doc-h3 {
+      color: #0f172a;
+      font-size: 11pt;
+      font-weight: 700;
+      margin: 12px 0 6px;
+      break-after: avoid;
+    }
+
+    p {
+      margin-bottom: 8px;
+      color: #1f2937;
+    }
+
+    ul, ol {
+      margin: 6px 0 10px 20px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+
+    .callout {
+      border-left: 4px solid #0e6b58;
+      background: #f0fdf9;
+      padding: 10px 13px;
+      margin: 12px 0;
+      font-size: 9.8pt;
+      break-inside: avoid;
+    }
+
+    .callout strong {
+      color: #0e6b58;
+    }
+
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 12px;
+      margin: 10px 0 14px;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    .diagram-caption {
+      font-size: 8.8pt;
+      color: #475569;
+      font-style: italic;
+      margin-top: 8px;
+    }
+
+    .figure-card {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 8px;
+      margin: 8px 0 11px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .figure-card img {
+      width: 100%;
+      height: auto;
+      max-height: 88mm;
+      object-fit: contain;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      display: block;
+    }
+
+    .figure-caption {
+      margin-top: 7px;
+      font-size: 9pt;
+      color: #1e293b;
+    }
+
+    .figure-caption strong {
+      color: #1b3668;
+    }
+
+    .qa-item {
+      margin-bottom: 10px;
+      break-inside: avoid;
+    }
+
+    .qa-item .q {
+      font-weight: 700;
+      color: #1b3668;
+      margin-bottom: 2px;
+    }
+
+    .badge-pass {
+      color: #0e6b58;
+      font-weight: 800;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COVER PAGE -->
+  <section class="cover-page">
+    <div>
+      <div class="cover-top-rule"></div>
+      <div class="cover-kicker">CAPSTONE PROJECT DOCUMENTATION • HARD-COPY SUBMISSION</div>
+    </div>
+
+    <div class="cover-center">
+      <div class="cover-pill">AI &amp; ML • NLP • FULL-STACK WEB APPLICATION</div>
+      <h1>ShopSage AI</h1>
+      <div class="cover-accent"></div>
+      <p class="cover-subtitle">
+        AI-Powered Natural-Language Laptop Discovery, Grounded Recommendation,
+        Review Sentiment Intelligence, and Shopping Assistant
+      </p>
+    </div>
+
+    <div>
+      <div class="section-label">Submitted By (Project Team)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Full Name</th>
+            <th>Role &amp; Branch Ownership</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Student1703529</strong></td>
+            <td><strong>Muhammad Zain</strong></td>
+            <td>Data &amp; AI Pipeline Developer (<code>zain/ml-pipeline</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Student1709684</strong></td>
+            <td><strong>Ali Jaan Shaikh</strong></td>
+            <td>Frontend / UI Designer (<code>frontend/ali-ui</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Student1720964</strong></td>
+            <td><strong>Bareera Mehak Zahra</strong></td>
+            <td>Backend &amp; Integration Engineer (<code>barira/backend-apis</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="section-label">Project Details</div>
+      <table class="meta-table">
+        <tbody>
+          <tr>
+            <td>Submitted To (Faculty)</td>
+            <td>Sir Wahaj</td>
+          </tr>
+          <tr>
+            <td>Batch Code</td>
+            <td>AID-202511B+08B</td>
+          </tr>
+          <tr>
+            <td>Core Technology</td>
+            <td>Python, Flask, SQLite (13 tables), pandas, scikit-learn (TF-IDF, Cosine Similarity, Logistic Regression), pytest</td>
+          </tr>
+          <tr>
+            <td>Submission Date</td>
+            <td>December 21, 2026</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="cover-footer">
+        <strong>ShopSage AI</strong> — Final Capstone Report • Batch <strong>AID-202511B+08B</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXECUTIVE SUMMARY & TEAM CONTRIBUTIONS -->
+  <div class="page-header-strip">
+    <span>SHOPSAGE AI • BATCH AID-202511B+08B</span>
+    <span>FINALIZED SYSTEM DOCUMENTATION</span>
+  </div>
+
+  <div class="callout">
+    <strong>Executive Summary:</strong> ShopSage AI is an SRS-compliant, full-stack web application built for the
+    <strong>Laptops &amp; Accessories</strong> vertical. It combines deterministic hard-filtering with
+    <strong>TF-IDF + Cosine Similarity</strong> product ranking, a <strong>TF-IDF + Logistic Regression</strong> review
+    sentiment &amp; aspect-analysis pipeline, side-by-side 3-laptop comparison, session-isolated cart &amp; simulated
+    academic checkout, and a password-protected Admin Portal backed by a 13-table SQLite database.
+  </div>
+
+  <h2 class="doc-h2">1. Team Members &amp; Contributions</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%;">Student ID</th>
+        <th style="width:20%;">Full Name</th>
+        <th style="width:22%;">Primary Role</th>
+        <th>Key Responsibilities &amp; Implemented Deliverables</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Student1703529</strong></td>
+        <td><strong>Muhammad Zain</strong></td>
+        <td>Data &amp; AI Pipeline Developer</td>
+        <td>
+          Prepared and validated the 100-laptop clean dataset (<code>shopsage_products_clean.csv</code>) and preprocessing
+          audit (<code>ml/preprocessing/prepare_data.py</code>); built <code>ShopSageRecommender</code> (baseline vs. TF-IDF +
+          Cosine Similarity), grounded explanations, <code>SentimentModelBundle</code> &amp; <code>aspect_analyzer.py</code>, and
+          quantitative IR/NLP evaluation (<code>test_eval.py</code>, <code>train_and_eval.py</code>).
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Student1709684</strong></td>
+        <td><strong>Ali Jaan Shaikh</strong></td>
+        <td>Frontend / UI Designer</td>
+        <td>
+          Designed and built the responsive Jinja2 templates and CSS/JS storefront (<code>index.html</code>,
+          <code>search.html</code>, <code>product.html</code>, <code>comparison.html</code>, <code>reviews.html</code>,
+          <code>about.html</code>, <code>cart.html</code>, <code>checkout.html</code>, and admin workspace views).
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Student1720964</strong></td>
+        <td><strong>Bareera Mehak Zahra</strong></td>
+        <td>Backend &amp; Integration Engineer</td>
+        <td>
+          Architected the Flask application, 13-table SQLite schema (<code>schema.sql</code>), REST APIs
+          (<code>/api/products</code>, <code>/api/recommendations</code>, <code>/api/reviews</code>, <code>/api/preferences</code>,
+          <code>/api/feedback</code>, <code>/api/cart</code>, <code>/api/checkout</code>, <code>/api/admin/*</code>),
+          live SQLite recommender sync, protected Admin Portal, 15 automated pytest tests, and GitHub integration.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="doc-h2">2. Problem Statement &amp; Proposed Solution</h2>
+  <p>
+    Online laptop shoppers often face a discovery problem rather than a lack of products: cluttered titles, technical spec
+    sheets, budget mismatches, and scattered customer opinions make it hard to pick the right laptop. Generic AI chatbots can
+    hallucinate missing specs or ignore price limits.
+  </p>
+  <p>
+    <strong>ShopSage AI</strong> solves this with five strict principles:
+  </p>
+  <ul>
+    <li><strong>Query Normalisation &amp; Hard Filtering First:</strong> Normalises case, whitespace, and punctuation while preserving <code>15.6</code>, <code>+</code>, and <code>-</code>; extracts budget, minimum RAM, brand, category, and OS before ranking.</li>
+    <li><strong>Transparent ML Ranking:</strong> Ranks filtered candidates with TF-IDF + Cosine Similarity (and compares side by side against a keyword-overlap baseline).</li>
+    <li><strong>Zero Hallucination &amp; Grounded Explanations:</strong> Every recommendation explains exact matched filters and real catalogue specs; missing comparison values display <code>Not available</code>.</li>
+    <li><strong>Honest Out-of-Scope Fallback:</strong> Impossible queries (e.g., <em>"Apple gaming laptop under 500 euros"</em>) return an honest notice plus the 3 closest price-accessible alternatives.</li>
+    <li><strong>Live Review Intelligence with Safeguards:</strong> Separates customer opinions from hardware specs, shows review counts and aspect themes, and warns users when evidence is low or labelled synthetic.</li>
+  </ul>
+
+  <!-- ARCHITECTURE & FLOWCHART -->
+  <h2 class="doc-h2">3. System Architecture &amp; Decision Flowchart</h2>
+  <div class="diagram-box">
+    <svg viewBox="0 0 760 320" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:220px;">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+        </marker>
+      </defs>
+      <!-- Top UI -->
+      <rect x="210" y="10" width="340" height="44" rx="6" fill="#1b3668"/>
+      <text x="380" y="30" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">Jinja2 Web Storefront &amp; Admin Portal</text>
+      <text x="380" y="45" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Home • Search • Product • Compare • Reviews • Cart/Checkout • Admin</text>
+
+      <!-- Flask Routes -->
+      <rect x="170" y="82" width="420" height="42" rx="6" fill="#f8fafc" stroke="#1b3668" stroke-width="1.5"/>
+      <text x="380" y="100" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">Flask Routes &amp; REST API Blueprints</text>
+      <text x="380" y="115" fill="#475569" font-size="9" text-anchor="middle">pages.py • products.py • recommendations.py • reviews.py • interactions.py • cart.py • admin.py</text>
+
+      <!-- Services -->
+      <rect x="30" y="156" width="215" height="52" rx="6" fill="#eef6ff" stroke="#1b3668" stroke-width="1.3"/>
+      <text x="137" y="177" fill="#1b3668" font-size="11" font-weight="700" text-anchor="middle">Recommender Service</text>
+      <text x="137" y="194" fill="#334155" font-size="9" text-anchor="middle">Hard Filters + TF-IDF + Cosine Similarity</text>
+
+      <rect x="272" y="156" width="215" height="52" rx="6" fill="#ecfdf5" stroke="#0e6b58" stroke-width="1.3"/>
+      <text x="379" y="177" fill="#0e6b58" font-size="11" font-weight="700" text-anchor="middle">Review &amp; Sentiment Service</text>
+      <text x="379" y="194" fill="#334155" font-size="9" text-anchor="middle">TF-IDF + Logistic Regression &amp; Aspects</text>
+
+      <rect x="515" y="156" width="215" height="52" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+      <text x="622" y="177" fill="#92400e" font-size="11" font-weight="700" text-anchor="middle">Cart, Session &amp; Admin Services</text>
+      <text x="622" y="194" fill="#334155" font-size="9" text-anchor="middle">Cart, Demo Orders, Prefs, CSV &amp; Auth</text>
+
+      <!-- SQLite DB -->
+      <rect x="45" y="246" width="670" height="56" rx="8" fill="#0f172a"/>
+      <text x="380" y="269" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">SQLite Database (database/shopsage.db — 13 Tables)</text>
+      <text x="380" y="287" fill="#cbd5e1" font-size="8.4" text-anchor="middle">products • product_attributes • reviews • review_predictions • cart_items • orders • order_items • users • admin_logs • model_metadata</text>
+
+      <!-- Arrows -->
+      <line x1="380" y1="54" x2="380" y2="80" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="250" y1="124" x2="145" y2="154" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <line x1="380" y1="124" x2="380" y2="154" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <line x1="510" y1="124" x2="615" y2="154" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <line x1="145" y1="208" x2="260" y2="244" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <line x1="380" y1="208" x2="380" y2="244" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <line x1="615" y1="208" x2="500" y2="244" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+    </svg>
+    <div class="diagram-caption">
+      Figure 1: End-to-end full-stack architecture connecting the Jinja2 frontend, Flask blueprints, ML pipelines, and SQLite database.
+    </div>
+  </div>
+
+  <!-- DATASET & ML METHODOLOGY -->
+  <h2 class="doc-h2">4. Dataset Engineering, Preprocessing &amp; AI Models</h2>
+  <p>
+    The catalogue contains <strong>100 cleaned laptops</strong> across 6 categories (<code>Notebook: 55</code>, <code>Gaming: 16</code>,
+    <code>Ultrabook: 15</code>, <code>2 in 1 Convertible: 10</code>, <code>Workstation: 2</code>, <code>Netbook: 2</code>)
+    derived from Kaggle's <code>laptop_price.csv</code> (Muhammet Varli). Preprocessing and quality audits are implemented in
+    <code>ml/preprocessing/prepare_data.py</code>.
+  </p>
+  <p>
+    For Review Intelligence, <code>scripts/generate_synthetic_reviews.py</code> generated 110 reproducible synthetic rows
+    (<code>seed = 42</code>, <code>source = synthetic_demo</code>), from which <code>108</code> unique reviews across 35 laptops were
+    imported into SQLite (<code>2</code> duplicates rejected). All synthetic records are explicitly disclosed in both the UI and API
+    to satisfy <strong>SRS Sections 1.5 &amp; 1.10</strong>.
+  </p>
+
+  <h3 class="doc-h3">4.1 Recommendation Model Quantitative Evaluation (Baseline vs. TF-IDF)</h3>
+  <p>
+    Evaluated via <code>ml/evaluation/test_eval.py</code> across <strong>10 objective benchmark queries</strong> over all 100 laptops:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th>Precision@3</th>
+        <th>Recall@3</th>
+        <th>Precision@5</th>
+        <th>Recall@5</th>
+        <th>MAP@5</th>
+        <th>NDCG@5</th>
+        <th>Avg Latency</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Baseline (Keyword Overlap)</td>
+        <td>0.7000</td>
+        <td>0.5552</td>
+        <td>0.5400</td>
+        <td>0.6331</td>
+        <td>0.7383</td>
+        <td>0.7530</td>
+        <td>30.05 ms</td>
+      </tr>
+      <tr>
+        <td><strong>TF-IDF + Cosine Similarity</strong></td>
+        <td><strong>0.7667</strong></td>
+        <td><strong>0.5614</strong></td>
+        <td><strong>0.6000</strong></td>
+        <td><strong>0.6411</strong></td>
+        <td><strong>0.8067</strong></td>
+        <td><strong>0.8170</strong></td>
+        <td><strong>55.92 ms</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="doc-h3">4.2 Review Sentiment &amp; Aspect Extraction Evaluation</h3>
+  <p>
+    <code>ml/sentiment/train_and_eval.py</code> applies a product-aware <code>GroupShuffleSplit</code> (<code>train = 59</code>,
+    <code>test = 17</code> unique reviews) comparing <code>MultinomialNB</code> (baseline) against <code>LogisticRegression</code>
+    (<code>class_weight="balanced"</code>) using 1–2 gram TF-IDF features. Both models achieved <code>Macro F1 = 1.0</code> on the
+    structured synthetic test split (confusion matrix: <code>[[6, 0, 0], [0, 5, 0], [0, 0, 6]]</code>). Real noisy customer
+    reviews are expected to yield lower F1 scores and can be re-evaluated directly with the same script.
+    <code>aspect_analyzer.py</code> extracts 4 themes (<code>Performance</code>, <code>Display</code>, <code>Battery</code>,
+    <code>Build Quality</code>) and triggers low-evidence warnings whenever a product has fewer than 3 reviews or confidence &lt; 50%.
+  </p>
+
+  <!-- AUTOMATED VERIFICATION & ERROR ANALYSIS -->
+  <div class="page-break"></div>
+  <div class="page-header-strip">
+    <span>SHOPSAGE AI • BATCH AID-202511B+08B</span>
+    <span>TESTING, ERROR ANALYSIS &amp; VIVA GUIDE</span>
+  </div>
+
+  <h2 class="doc-h2">5. Automated Test Suite (15 / 15 Passing Pytest Cases)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%;">Test File</th>
+        <th>Verified Capabilities</th>
+        <th style="width:14%;">Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>tests/test_cart_and_checkout.py</code></td>
+        <td>Product detail specs &amp; cart controls, cart CRUD + EUR 1,000 shipping threshold, simulated checkout validation, order receipt &amp; session isolation</td>
+        <td class="badge-pass">4 / 4 PASS</td>
+      </tr>
+      <tr>
+        <td><code>tests/test_core_and_admin.py</code></td>
+        <td>Home vertical &amp; limitations note, search fallback options, RAM/use-case preferences isolation, admin <code>401</code> guard, edit preserving <code>Product Code</code>, live SQLite recommender sync</td>
+        <td class="badge-pass">3 / 3 PASS</td>
+      </tr>
+      <tr>
+        <td><code>tests/test_reviews_and_sentiment.py</code></td>
+        <td>Aspect detection, empty-review insufficient-data state (no fabricated stats), sentiment model train/import, live review APIs, synthetic disclosure banner</td>
+        <td class="badge-pass">4 / 4 PASS</td>
+      </tr>
+      <tr>
+        <td><code>tests/test_robustness_and_eval.py</code></td>
+        <td>3-product comparison with <code>Not available</code> missing specs, recommendation edge/noisy queries, CSV import validation &amp; duplicate rejection, preprocessing &amp; <code>TF-IDF &gt; Baseline</code> eval check</td>
+        <td class="badge-pass">4 / 4 PASS</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="doc-h2">6. Key Challenges, Error Analysis &amp; Fixes</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:25%;">Challenge / Error</th>
+        <th style="width:37%;">Root Cause</th>
+        <th>Resolution / Mitigation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Unit Misread as Budget (<code>Q06</code>)</strong></td>
+        <td>Query <code>"lightweight laptop under 1.3 kg"</code> matched <code>under 1.3</code> as <code>price &lt;= 1.3 EUR</code>, returning 0 results.</td>
+        <td>Documented in evaluation error analysis; future regex will exclude numbers followed by <code>kg</code> or <code>inch</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>2. Stale CSV Cache on Admin Edit</strong></td>
+        <td><code>get_recommender()</code> originally loaded the CSV once at startup, ignoring Admin Portal edits.</td>
+        <td>Connected <code>recommendation_service.py</code> to active SQLite rows and invalidated cache on admin CRUD/CSV import.</td>
+      </tr>
+      <tr>
+        <td><strong>3. Jinja2 <code>dict.items</code> Collision</strong></td>
+        <td><code>cart.items</code> resolved to Python's <code>dict.items()</code> method instead of the <code>'items'</code> key.</td>
+        <td>Updated templates to bracket notation (<code>cart['items']</code>, <code>order['items']</code>), verified by pytest.</td>
+      </tr>
+      <tr>
+        <td><strong>4. Synthetic Review Transparency</strong></td>
+        <td>SRS prohibits presenting generated reviews as real customer feedback.</td>
+        <td>Tagged all generated entries <code>synthetic_demo</code> and added prominent UI/API disclosure banners.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="doc-h2">7. Viva &amp; Examiner Quick Reference</h2>
+  <div class="qa-item">
+    <div class="q">Q1: How do TF-IDF and Cosine Similarity improve over the keyword baseline?</div>
+    <div>TF-IDF weights rare, informative terms (such as <code>4k</code> or <code>quadro</code>) higher than common words (<code>laptop</code>), and Cosine Similarity measures vector alignment from 0 to 1, improving <code>NDCG@5</code> from <code>0.7530</code> to <code>0.8170</code> at ~56 ms average latency.</div>
+  </div>
+  <div class="qa-item">
+    <div class="q">Q2: How does the Review Sentiment classifier work?</div>
+    <div><code>SentimentModelBundle</code> converts cleaned review text into 1–2 word TF-IDF features and uses balanced <code>LogisticRegression</code> to predict <code>positive</code>, <code>neutral</code>, or <code>negative</code> with calibrated probability confidence, warning users if sample size &lt; 3 or confidence &lt; 50%.</div>
+  </div>
+  <div class="qa-item">
+    <div class="q">Q3: What happens when a shopper asks for something outside the catalogue?</div>
+    <div>Hard filters detect unsupported combinations or zero-score queries and return an honest explanation message alongside the 3 closest budget-accessible fallback laptops—never fabricating attributes.</div>
+  </div>
+
+  <!-- APPENDIX: REAL PROJECT SCREENSHOTS -->
+  <div class="page-break"></div>
+  <div class="page-header-strip">
+    <span>SHOPSAGE AI • BATCH AID-202511B+08B</span>
+    <span>APPENDIX — LIVE APPLICATION SCREENSHOTS</span>
+  </div>
+
+  <h2 class="doc-h2">8. Appendix: Visual Evidence (Live Application Screenshots)</h2>
+  <p>
+    All figures below were captured directly from the live running ShopSage AI Flask web application
+    (<code>http://127.0.0.1:5000</code>).
+  </p>
+
+  <div class="figure-card">
+    <img src="screenshots/01_home.png" alt="ShopSage AI Home Page">
+    <div class="figure-caption">
+      <strong>Figure A1 — Storefront Home Page (<code>/</code>):</strong> Natural-language search bar, quick category shortcuts,
+      live Cart badge, and clear prototype scope/limitations disclosure.
+    </div>
+  </div>
+
+  <div class="figure-card">
+    <img src="screenshots/02_search_tfidf.png" alt="AI Search and TF-IDF Ranking">
+    <div class="figure-caption">
+      <strong>Figure A2 — Natural-Language Search &amp; TF-IDF Ranking (<code>/search</code>):</strong> Automatic filter extraction
+      (<code>price &lt;= 1500 EUR · category = Gaming · RAM &gt;= 16GB</code>), sidebar filters, and ranked laptop cards.
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+  <div class="page-header-strip">
+    <span>SHOPSAGE AI • BATCH AID-202511B+08B</span>
+    <span>APPENDIX — LIVE APPLICATION SCREENSHOTS (CONTINUED)</span>
+  </div>
+
+  <div class="figure-card">
+    <img src="screenshots/03_search_fallback.png" alt="Out-of-Scope Fallback Handling">
+    <div class="figure-caption">
+      <strong>Figure A3 — Zero-Match &amp; Out-of-Scope Fallback (<code>/search</code>):</strong> Query
+      <code>"Apple gaming laptop under 500 euros"</code> politely reports zero exact matches and presents the 3 closest fallback laptops by price.
+    </div>
+  </div>
+
+  <div class="figure-card">
+    <img src="screenshots/04_product_detail.png" alt="Product Detail Page with Cart and Review Insights">
+    <div class="figure-caption">
+      <strong>Figure A4 — Product Detail, Purchase Controls &amp; Specs (<code>/product/18</code>):</strong> Displays full hardware details,
+      quantity stepper, <code>+ Add to Cart</code>, <code>Buy Now</code>, comparison button, and relevance feedback controls.
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+  <div class="page-header-strip">
+    <span>SHOPSAGE AI • BATCH AID-202511B+08B</span>
+    <span>APPENDIX — LIVE APPLICATION SCREENSHOTS (CONTINUED)</span>
+  </div>
+
+  <div class="figure-card">
+    <img src="screenshots/05_comparison.png" alt="3-Laptop Side-by-Side Comparison">
+    <div class="figure-caption">
+      <strong>Figure A5 — Side-by-Side 3-Laptop Comparison (<code>/comparison</code>):</strong> Compares selected laptops across shared
+      attributes, marking unavailable fields as <code>Not available</code> and allowing direct cart additions.
+    </div>
+  </div>
+
+  <div class="figure-card">
+    <img src="screenshots/06_reviews.png" alt="Live Review Sentiment and Aspect Intelligence">
+    <div class="figure-caption">
+      <strong>Figure A6 — Live Review Sentiment &amp; Aspect Intelligence (<code>/reviews</code>):</strong> Displays 108 analysed reviews,
+      sentiment distribution (<code>48% Positive / 25% Neutral / 27% Negative</code>), synthetic data disclosure, and uncertainty notices.
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+  <div class="page-header-strip">
+    <span>SHOPSAGE AI • BATCH AID-202511B+08B</span>
+    <span>APPENDIX — LIVE APPLICATION SCREENSHOTS (CONTINUED)</span>
+  </div>
+
+  <div class="figure-card">
+    <img src="screenshots/07_admin_login.png" alt="Protected Admin Portal Sign In">
+    <div class="figure-caption">
+      <strong>Figure A7 — Protected Administrator Portal (<code>/admin/login</code>):</strong> Session-authenticated gateway to
+      catalogue CRUD, CSV validation import, dataset quality monitoring, model metadata, and audit logs.
+    </div>
+  </div>
+
+</body>
+</html>

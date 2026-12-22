@@ -152,3 +152,29 @@ def test_preprocessing_cleaning_and_eval_metrics():
     assert eval_out["benchmark_queries"] == 10
     assert eval_out["methods"]["tfidf"]["ndcg_at_5"] > eval_out["methods"]["baseline"]["ndcg_at_5"]
     assert eval_out["methods"]["tfidf"]["precision_at_5"] > eval_out["methods"]["baseline"]["precision_at_5"]
+
+
+def test_fresh_database_auto_seeds_on_startup(tmp_path, monkeypatch):
+    invalidate_recommender_cache()
+    fresh_db = tmp_path / "fresh_pc.db"
+    monkeypatch.setattr(Config, "DATABASE_PATH", fresh_db)
+
+    app = create_app(auto_seed=True)
+    app.config["TESTING"] = True
+    client = app.test_client()
+
+    products_res = client.get("/api/products").get_json()
+    assert products_res["total"] == 100
+
+    reviews_res = client.get("/api/reviews/summary").get_json()
+    assert reviews_res["review_count"] == 108
+
+    rec_res = client.get("/api/recommendations?q=gaming+laptop").get_json()
+    assert len(rec_res["results"]) >= 1
+
+    # Calling auto-seed again should not duplicate anything
+    from app import ensure_initial_data
+    ensure_initial_data()
+    assert client.get("/api/products").get_json()["total"] == 100
+    assert client.get("/api/reviews/summary").get_json()["review_count"] == 108
+    invalidate_recommender_cache()
